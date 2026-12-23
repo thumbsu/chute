@@ -1,0 +1,236 @@
+{
+  "scenario": "mentions",
+  "contract_version": 1,
+  "description": "멘션 현행: 맨 앞 @이름, 중복 애칭 400, 모르는 이름은 저장만",
+  "steps": [
+    {
+      "label": "스레드를 연다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@dot",
+          "title": "작업 f0",
+          "idempotencyKey": "f0"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:1>",
+          "threadId": "<id:1>"
+        }
+      }
+    },
+    {
+      "label": "맨 앞 @dot은 dot에게 간다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/messages",
+        "body": {
+          "threadId": "<id:1>",
+          "body": "@dot 확인해 줘",
+          "idempotencyKey": "m1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:2>"
+        }
+      }
+    },
+    {
+      "label": "dot의 inbox에 새 일이 생겼다",
+      "as": "worker",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 2,
+          "tickets": [
+            {
+              "id": "<id:1>",
+              "title": "작업 f0",
+              "trust": "human_direct",
+              "status": "open",
+              "kind": "task"
+            },
+            {
+              "id": "<id:3>",
+              "title": "@dot 확인해 줘",
+              "trust": "human_direct",
+              "status": "open",
+              "kind": "task"
+            }
+          ],
+          "results": []
+        }
+      }
+    },
+    {
+      "label": "애칭이 둘에게 겹치면 400",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/messages",
+        "body": {
+          "threadId": "<id:1>",
+          "body": "@쿠리 확인해 줘",
+          "idempotencyKey": "m2"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "invalid_recipient"
+        }
+      }
+    },
+    {
+      "label": "모르는 이름은 저장만 하고 아무에게도 가지 않는다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/messages",
+        "body": {
+          "threadId": "<id:1>",
+          "body": "@nobody 안녕",
+          "idempotencyKey": "m3"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:4>"
+        }
+      }
+    },
+    {
+      "label": "맨 앞이 아닌 @는 멘션이 아니다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/messages",
+        "body": {
+          "threadId": "<id:1>",
+          "body": "안녕 @dot",
+          "idempotencyKey": "m4"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:5>"
+        }
+      }
+    },
+    {
+      "label": "dot의 inbox는 그대로다",
+      "as": "worker",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 2,
+          "tickets": [
+            {
+              "id": "<id:1>",
+              "title": "작업 f0",
+              "trust": "human_direct",
+              "status": "open",
+              "kind": "task"
+            },
+            {
+              "id": "<id:3>",
+              "title": "@dot 확인해 줘",
+              "trust": "human_direct",
+              "status": "open",
+              "kind": "task"
+            }
+          ],
+          "results": []
+        }
+      }
+    },
+    {
+      "label": "맨 앞 @leader는 리더에게 간다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/messages",
+        "body": {
+          "threadId": "<id:1>",
+          "body": "@leader 보고해 줘",
+          "idempotencyKey": "m5"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:6>"
+        }
+      }
+    },
+    {
+      "label": "리더 inbox에 사람 메시지가 온다",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 1,
+          "tickets": [],
+          "results": [
+            {
+              "id": "<id:6>",
+              "ticket_id": null,
+              "summary": "@leader 보고해 줘",
+              "trust": "human_direct",
+              "outcome": null,
+              "kind": "human_message"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

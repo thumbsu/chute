@@ -1,0 +1,156 @@
+{
+  "scenario": "contract-version",
+  "contract_version": 1,
+  "description": "계약 버전: 모든 응답 헤더와 MCP initialize _meta",
+  "steps": [
+    {
+      "label": "성공 응답에 버전 헤더가 있다",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 0
+        }
+      }
+    },
+    {
+      "label": "오류 응답에도 있다(토큰 없음)",
+      "as": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "unauthorized"
+        }
+      }
+    },
+    {
+      "label": "없는 경로도 같다",
+      "as": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/nothing"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "not_found"
+        }
+      }
+    },
+    {
+      "label": "앱 토큰으로 에이전트 경로는 403",
+      "as": "app",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "forbidden"
+        }
+      }
+    },
+    {
+      "label": "GET 전용 텍스트 응답에도 있다",
+      "as": "none",
+      "request": {
+        "method": "GET",
+        "path": "/g/<token>/inbox"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": "0"
+      }
+    },
+    {
+      "label": "공개 탐색 응답에도 있다",
+      "as": "none",
+      "request": {
+        "method": "GET",
+        "path": "/.well-known/oauth-protected-resource/mcp"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "resource": "https://chute.example/mcp",
+          "authorization_servers": [
+            "https://chute.example"
+          ],
+          "scopes_supported": [
+            "chute"
+          ],
+          "bearer_methods_supported": [
+            "header"
+          ]
+        }
+      }
+    },
+    {
+      "label": "MCP initialize 결과의 _meta에 버전이 있다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "initialize",
+          "params": {
+            "protocolVersion": "2025-11-25"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "tools": {}
+            },
+            "serverInfo": {
+              "name": "chute",
+              "version": "0.1.0"
+            },
+            "_meta": {
+              "io.github.thumbsu.chute/contractVersion": 1,
+              "io.github.thumbsu.chute/serverVersion": "dev"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+ACCESS_TEAM_DOMAIN=replace-me
+ACCESS_AUD=replace-me
+ALLOWED_HUMAN_EMAIL=replace-me
+ACCESS_SERVICE_TOKEN_ID=replace-me
+SUBSCRIPTION_ENC_KEY=replace-me
+SLACK_SIGNING_SECRET=replace-me
+SLACK_BOT_TOKEN=replace-me
+ALLOWED_TEAM_ID=replace-me
+ALLOWED_CHANNEL_ID=replace-me
+ALLOWED_USER_ID=replace-me

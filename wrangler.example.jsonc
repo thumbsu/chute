@@ -1,0 +1,22 @@
+// chute 배포 설정 예시. 이 파일을 wrangler.jsonc로 복사해 <...> 자리를 자기 값으로 바꾼다.
+// wrangler.jsonc는 개인 값이 들어가므로 커밋하지 않는다(.gitignore에 있다).
+{
+  "name": "chute",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  // 서버를 올릴 주소. Cloudflare에 올린 도메인(영역)의 하위 도메인이면 된다.
+  "routes": [{ "pattern": "<your-chute-domain>", "custom_domain": true }],
+  // `npx wrangler d1 create chute-db --binding DB --update-config`가 database_id를 채운다. 자리표시가 남아 있으면 출력된 ID로 바꾼다.
+  "d1_databases": [{ "binding": "DB", "database_name": "chute-db", "database_id": "<your-d1-database-id>" }],
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "triggers": { "crons": ["*/1 * * * *"] }
+
+  // 선택: 메일 깨우기(Email Routing). 쓰려면 위 "triggers" 앞에 아래 두 항목을 쉼표와 함께 더한다.
+  // 설정이 없으면 메일 깨우기는 꺼진 채로 나머지 기능이 정상 동작한다.
+  // "vars": { "WAKE_EMAIL_FROM": "chute@<your-email-routing-domain>", "WAKE_EMAIL_TO": "<your-verified-address>" },
+  // "send_email": [{ "name": "WAKE_EMAIL", "destination_address": "<your-verified-address>" }],
+  // 일반적인 Slack 채널 켜기는 D1 설정(`node src/cli/chute.ts channels slack`)이다. "vars"의 "HUMAN_CHANNELS": "slack"은 D1 설정을 아직 읽지 못한 콜드 스타트의 한도 알림에만 쓰이는 선택 항목이다(docs/SETUP.md 7단계 참고).
+}

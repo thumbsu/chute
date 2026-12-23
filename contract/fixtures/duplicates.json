@@ -1,0 +1,284 @@
+{
+  "scenario": "duplicates",
+  "contract_version": 1,
+  "description": "중복 방지: 같은 키, 같은 근거+담당의 다른 키, 닫힌 뒤 재전송",
+  "steps": [
+    {
+      "label": "근거가 되는 지시",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@leader",
+          "title": "작업 d0",
+          "idempotencyKey": "d0"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:1>",
+          "threadId": "<id:1>"
+        }
+      }
+    },
+    {
+      "label": "카드를 처음 보낸다",
+      "as": "leader",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/tickets",
+        "body": {
+          "to": "dot",
+          "title": "카드",
+          "idempotencyKey": "d1",
+          "source_ticket_id": "<id:1>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:2>"
+        }
+      },
+      "after": {
+        "ticket": "<id:2>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:2>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:1>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "카드",
+              "body": "",
+              "trust": "agent_report"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:2>",
+            "thread_id": "<id:1>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "muse",
+            "to_id": "dot",
+            "created_author_type": "agent",
+            "created_trust": "agent_report",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "카드",
+            "body": "",
+            "source": null,
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "같은 키로 다시 보내면 같은 {id}",
+      "as": "leader",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/tickets",
+        "body": {
+          "to": "dot",
+          "title": "카드",
+          "idempotencyKey": "d1",
+          "source_ticket_id": "<id:1>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:2>"
+        }
+      }
+    },
+    {
+      "label": "같은 근거와 담당에 다른 키면 {id, duplicate:true}",
+      "as": "leader",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/tickets",
+        "body": {
+          "to": "dot",
+          "title": "카드",
+          "idempotencyKey": "d2",
+          "source_ticket_id": "<id:1>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:2>",
+          "duplicate": true
+        }
+      }
+    },
+    {
+      "label": "그 다른 키로 또 보내도 같다",
+      "as": "leader",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/tickets",
+        "body": {
+          "to": "dot",
+          "title": "카드",
+          "idempotencyKey": "d2",
+          "source_ticket_id": "<id:1>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:2>",
+          "duplicate": true
+        }
+      }
+    },
+    {
+      "label": "dot이 claim한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/claim",
+        "body": {
+          "id": "<id:2>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:2>",
+          "status": "claimed"
+        }
+      }
+    },
+    {
+      "label": "dot이 complete한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/complete",
+        "body": {
+          "id": "<id:2>",
+          "summary": "끝"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:2>",
+          "status": "done"
+        }
+      }
+    },
+    {
+      "label": "카드가 닫힌 뒤 새 키로 보내면 새 카드",
+      "as": "leader",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/tickets",
+        "body": {
+          "to": "dot",
+          "title": "카드",
+          "idempotencyKey": "d3",
+          "source_ticket_id": "<id:1>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:3>"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:1>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "카드",
+              "body": "",
+              "trust": "agent_report"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:1>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "muse",
+            "to_id": "dot",
+            "created_author_type": "agent",
+            "created_trust": "agent_report",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "카드",
+            "body": "",
+            "source": null,
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1577 @@
+{
+  "scenario": "state-transitions",
+  "contract_version": 1,
+  "description": "카드 상태 전이: 정상 흐름, 뒤로 가는 전이, 위반 응답",
+  "steps": [
+    {
+      "label": "앱이 dot에게 일을 맡긴다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@dot",
+          "title": "작업 a1",
+          "idempotencyKey": "a1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:1>",
+          "threadId": "<id:1>"
+        }
+      },
+      "after": {
+        "ticket": "<id:1>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:1>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:1>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a1",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:1>",
+            "thread_id": "<id:1>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a1",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "dot이 inbox를 읽는다",
+      "as": "worker",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 1,
+          "tickets": [
+            {
+              "id": "<id:1>",
+              "title": "작업 a1",
+              "trust": "human_direct",
+              "status": "open",
+              "kind": "task"
+            }
+          ],
+          "results": []
+        }
+      },
+      "after": {
+        "ticket": "<id:1>",
+        "card_state": "queued",
+        "ack": "fetched",
+        "view": {
+          "agent": {
+            "id": "<id:1>",
+            "card_state": "queued",
+            "ack": "fetched",
+            "thread_id": "<id:1>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a1",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:1>",
+            "thread_id": "<id:1>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a1",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": "<time>",
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "fetched",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "dot이 claim한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/claim",
+        "body": {
+          "id": "<id:1>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:1>",
+          "status": "claimed"
+        }
+      },
+      "after": {
+        "ticket": "<id:1>",
+        "card_state": "in_progress",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:1>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "thread_id": "<id:1>",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a1",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:1>",
+            "thread_id": "<id:1>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "title": "작업 a1",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": "<time>",
+            "claimed_at": "<time>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "dot이 complete한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/complete",
+        "body": {
+          "id": "<id:1>",
+          "summary": "끝"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:1>",
+          "status": "done"
+        }
+      },
+      "after": {
+        "ticket": "<id:1>",
+        "card_state": "done",
+        "ack": "replied",
+        "view": {
+          "agent": {
+            "id": "<id:1>",
+            "card_state": "done",
+            "ack": "replied",
+            "thread_id": "<id:1>",
+            "status": "done",
+            "waiting_question_id": null,
+            "close_reason": "complete",
+            "instruction": {
+              "title": "작업 a1",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [
+              {
+                "id": "<id:2>",
+                "outcome": "done",
+                "summary": "끝",
+                "detail": "",
+                "trust": "agent_report"
+              }
+            ],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:1>",
+            "thread_id": "<id:1>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "done",
+            "waiting_question_id": null,
+            "title": "작업 a1",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": "<time>",
+            "close_reason": "complete",
+            "fetched_at": "<time>",
+            "claimed_at": "<time>",
+            "card_state": "done",
+            "ack": "replied",
+            "result": {
+              "id": "<id:2>",
+              "outcome": "done",
+              "summary": "끝",
+              "detail": "",
+              "author_id": "dot",
+              "author_type": "agent",
+              "trust": "agent_report",
+              "created_at": "<time>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "닫힌 티켓을 다시 complete하면 409",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/complete",
+        "body": {
+          "id": "<id:1>",
+          "summary": "또"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "closed"
+        }
+      },
+      "after": {
+        "ticket": "<id:1>",
+        "card_state": "done",
+        "ack": "replied",
+        "view": {
+          "agent": {
+            "id": "<id:1>",
+            "card_state": "done",
+            "ack": "replied",
+            "thread_id": "<id:1>",
+            "status": "done",
+            "waiting_question_id": null,
+            "close_reason": "complete",
+            "instruction": {
+              "title": "작업 a1",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [
+              {
+                "id": "<id:2>",
+                "outcome": "done",
+                "summary": "끝",
+                "detail": "",
+                "trust": "agent_report"
+              }
+            ],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:1>",
+            "thread_id": "<id:1>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "done",
+            "waiting_question_id": null,
+            "title": "작업 a1",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": "<time>",
+            "close_reason": "complete",
+            "fetched_at": "<time>",
+            "claimed_at": "<time>",
+            "card_state": "done",
+            "ack": "replied",
+            "result": {
+              "id": "<id:2>",
+              "outcome": "done",
+              "summary": "끝",
+              "detail": "",
+              "author_id": "dot",
+              "author_type": "agent",
+              "trust": "agent_report",
+              "created_at": "<time>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "두 번째 일",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@dot",
+          "title": "작업 a2",
+          "idempotencyKey": "a2"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:3>",
+          "threadId": "<id:3>"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:3>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "claim",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/claim",
+        "body": {
+          "id": "<id:3>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:3>",
+          "status": "claimed"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "in_progress",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "lease_expired",
+      "event": "lease_expired",
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "queued",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "queued",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "queued",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "임대가 풀린 뒤 다시 claim한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/claim",
+        "body": {
+          "id": "<id:3>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:3>",
+          "status": "claimed"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "in_progress",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "dot이 질문한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/reply_to_ticket",
+        "body": {
+          "id": "<id:3>",
+          "body": "어디에 저장할까요?",
+          "idempotencyKey": "q1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:3>",
+          "thread_id": "<id:3>",
+          "message_id": "<id:4>"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "needs_reply",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "needs_reply",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "waiting_for_reply",
+            "waiting_question_id": "<id:4>",
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": [
+              {
+                "id": "<id:4>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "question",
+                "question_id": null,
+                "author_id": "dot",
+                "source": "agent",
+                "body": "어디에 저장할까요?",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "agent",
+                "trust": "agent_report"
+              }
+            ]
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "waiting_for_reply",
+            "waiting_question_id": "<id:4>",
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "needs_reply",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "질문이 대기 중이면 claim할 수 없다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/claim",
+        "body": {
+          "id": "<id:3>"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "not_claimable"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "needs_reply",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "needs_reply",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "waiting_for_reply",
+            "waiting_question_id": "<id:4>",
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": [
+              {
+                "id": "<id:4>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "question",
+                "question_id": null,
+                "author_id": "dot",
+                "source": "agent",
+                "body": "어디에 저장할까요?",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "agent",
+                "trust": "agent_report"
+              }
+            ]
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "waiting_for_reply",
+            "waiting_question_id": "<id:4>",
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "needs_reply",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "앱이 답한다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets/<id:3>/reply",
+        "body": {
+          "questionId": "<id:4>",
+          "body": "드라이브에 저장",
+          "idempotencyKey": "r1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:3>",
+          "thread_id": "<id:3>",
+          "message_id": "<id:5>"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "queued",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "queued",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": [
+              {
+                "id": "<id:4>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "question",
+                "question_id": null,
+                "author_id": "dot",
+                "source": "agent",
+                "body": "어디에 저장할까요?",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "agent",
+                "trust": "agent_report"
+              },
+              {
+                "id": "<id:5>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "answer",
+                "question_id": "<id:4>",
+                "author_id": "human",
+                "source": "app:app",
+                "body": "드라이브에 저장",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "human",
+                "trust": "human_direct"
+              }
+            ]
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "queued",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "이미 답한 질문에 다시 답하면 409",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets/<id:3>/reply",
+        "body": {
+          "questionId": "<id:4>",
+          "body": "또 답",
+          "idempotencyKey": "r2"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "question_not_waiting"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "queued",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "queued",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": [
+              {
+                "id": "<id:4>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "question",
+                "question_id": null,
+                "author_id": "dot",
+                "source": "agent",
+                "body": "어디에 저장할까요?",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "agent",
+                "trust": "agent_report"
+              },
+              {
+                "id": "<id:5>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "answer",
+                "question_id": "<id:4>",
+                "author_id": "human",
+                "source": "app:app",
+                "body": "드라이브에 저장",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "human",
+                "trust": "human_direct"
+              }
+            ]
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "queued",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "답을 받은 뒤 claim한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/claim",
+        "body": {
+          "id": "<id:3>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:3>",
+          "status": "claimed"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "in_progress",
+        "ack": "claimed",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "thread_id": "<id:3>",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": [
+              {
+                "id": "<id:4>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "question",
+                "question_id": null,
+                "author_id": "dot",
+                "source": "agent",
+                "body": "어디에 저장할까요?",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "agent",
+                "trust": "agent_report"
+              },
+              {
+                "id": "<id:5>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "answer",
+                "question_id": "<id:4>",
+                "author_id": "human",
+                "source": "app:app",
+                "body": "드라이브에 저장",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "human",
+                "trust": "human_direct"
+              }
+            ]
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "claimed",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "in_progress",
+            "ack": "claimed",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "dot이 fail한다",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/fail",
+        "body": {
+          "id": "<id:3>",
+          "summary": "못 했다"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:3>",
+          "status": "failed"
+        }
+      },
+      "after": {
+        "ticket": "<id:3>",
+        "card_state": "failed_or_held",
+        "ack": "replied",
+        "view": {
+          "agent": {
+            "id": "<id:3>",
+            "card_state": "failed_or_held",
+            "ack": "replied",
+            "thread_id": "<id:3>",
+            "status": "failed",
+            "waiting_question_id": null,
+            "close_reason": "fail",
+            "instruction": {
+              "title": "작업 a2",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [
+              {
+                "id": "<id:6>",
+                "outcome": "failed",
+                "summary": "못 했다",
+                "detail": "",
+                "trust": "agent_report"
+              }
+            ],
+            "messages": [
+              {
+                "id": "<id:4>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "question",
+                "question_id": null,
+                "author_id": "dot",
+                "source": "agent",
+                "body": "어디에 저장할까요?",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "agent",
+                "trust": "agent_report"
+              },
+              {
+                "id": "<id:5>",
+                "ticket_id": "<id:3>",
+                "thread_id": "<id:3>",
+                "kind": "answer",
+                "question_id": "<id:4>",
+                "author_id": "human",
+                "source": "app:app",
+                "body": "드라이브에 저장",
+                "created_at": "<time>",
+                "ask_type": null,
+                "decision": null,
+                "author_type": "human",
+                "trust": "human_direct"
+              }
+            ]
+          },
+          "app": {
+            "id": "<id:3>",
+            "thread_id": "<id:3>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "failed",
+            "waiting_question_id": null,
+            "title": "작업 a2",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": "<time>",
+            "close_reason": "fail",
+            "fetched_at": null,
+            "claimed_at": "<time>",
+            "card_state": "failed_or_held",
+            "ack": "replied",
+            "result": {
+              "id": "<id:6>",
+              "outcome": "failed",
+              "summary": "못 했다",
+              "detail": "",
+              "author_id": "dot",
+              "author_type": "agent",
+              "trust": "agent_report",
+              "created_at": "<time>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "세 번째 일",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@dot",
+          "title": "작업 a3",
+          "idempotencyKey": "a3"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:7>",
+          "threadId": "<id:7>"
+        }
+      },
+      "after": {
+        "ticket": "<id:7>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:7>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:7>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a3",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:7>",
+            "thread_id": "<id:7>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a3",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "claim 없이 complete하면 409",
+      "as": "worker",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/complete",
+        "body": {
+          "id": "<id:7>",
+          "summary": "끝"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "not_claimed",
+          "hint": "claim ticket before completing"
+        }
+      },
+      "after": {
+        "ticket": "<id:7>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:7>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:7>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a3",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:7>",
+            "thread_id": "<id:7>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a3",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "남의 티켓을 complete하면 403",
+      "as": "pickle",
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/complete",
+        "body": {
+          "id": "<id:7>",
+          "summary": "끝"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "forbidden"
+        }
+      },
+      "after": {
+        "ticket": "<id:7>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:7>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:7>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a3",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:7>",
+            "thread_id": "<id:7>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a3",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "모르는 사람 동사는 404",
+      "as": "human",
+      "request": {
+        "method": "POST",
+        "path": "/api/human/tickets/<id:7>/frobnicate",
+        "body": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "not_found"
+        }
+      },
+      "after": {
+        "ticket": "<id:7>",
+        "card_state": "queued",
+        "ack": "sent",
+        "view": {
+          "agent": {
+            "id": "<id:7>",
+            "card_state": "queued",
+            "ack": "sent",
+            "thread_id": "<id:7>",
+            "status": "open",
+            "waiting_question_id": null,
+            "close_reason": null,
+            "instruction": {
+              "title": "작업 a3",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:7>",
+            "thread_id": "<id:7>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "open",
+            "waiting_question_id": null,
+            "title": "작업 a3",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": null,
+            "close_reason": null,
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "queued",
+            "ack": "sent",
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "label": "사람이 취소한다",
+      "as": "human",
+      "request": {
+        "method": "POST",
+        "path": "/api/human/tickets/<id:7>/cancel",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "ok": true,
+          "id": "<id:7>",
+          "status": "cancelled"
+        }
+      },
+      "after": {
+        "ticket": "<id:7>",
+        "card_state": "failed_or_held",
+        "ack": "replied",
+        "view": {
+          "agent": {
+            "id": "<id:7>",
+            "card_state": "failed_or_held",
+            "ack": "replied",
+            "thread_id": "<id:7>",
+            "status": "cancelled",
+            "waiting_question_id": null,
+            "close_reason": "manual",
+            "instruction": {
+              "title": "작업 a3",
+              "body": "",
+              "trust": "human_direct"
+            },
+            "results": [
+              {
+                "id": "<id:8>",
+                "outcome": "cancelled",
+                "summary": "",
+                "detail": "",
+                "trust": "human_direct"
+              }
+            ],
+            "messages": []
+          },
+          "app": {
+            "id": "<id:7>",
+            "thread_id": "<id:7>",
+            "parent_id": null,
+            "kind": "task",
+            "from_id": "human",
+            "to_id": "dot",
+            "created_author_type": "human",
+            "created_trust": "human_direct",
+            "status": "cancelled",
+            "waiting_question_id": null,
+            "title": "작업 a3",
+            "body": "",
+            "source": "app:app",
+            "created_at": "<time>",
+            "closed_at": "<time>",
+            "close_reason": "manual",
+            "fetched_at": null,
+            "claimed_at": null,
+            "card_state": "failed_or_held",
+            "ack": "replied",
+            "result": {
+              "id": "<id:8>",
+              "outcome": "cancelled",
+              "summary": "",
+              "detail": "",
+              "author_id": "human",
+              "author_type": "human",
+              "trust": "human_direct",
+              "created_at": "<time>"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "scenario": "since",
+  "contract_version": 1,
+  "description": "inbox 증분: 커서와 목록 규칙(응답에 seq가 있으면 그 값, 없으면 커서와 목록 그대로)",
+  "steps": [
+    {
+      "label": "처음에는 since=0",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=0"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 0,
+          "seq": 2
+        }
+      },
+      "after": {
+        "cursor": 2,
+        "list": {
+          "tickets": [],
+          "results": []
+        }
+      }
+    },
+    {
+      "label": "바뀐 것이 없으면 changed:false",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=2"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "changed": false,
+          "seq": 2
+        }
+      },
+      "after": {
+        "cursor": 2,
+        "list": {
+          "tickets": [],
+          "results": []
+        }
+      }
+    },
+    {
+      "label": "앱이 dot에게 일을 맡긴다(리더의 일은 아니다)",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@dot",
+          "title": "작업 c1",
+          "idempotencyKey": "c1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:1>",
+          "threadId": "<id:1>"
+        }
+      }
+    },
+    {
+      "label": "seq는 바뀌지만 리더의 일은 그대로다",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=2"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 0,
+          "seq": 3
+        }
+      },
+      "after": {
+        "cursor": 3,
+        "list": {
+          "tickets": [],
+          "results": []
+        }
+      }
+    },
+    {
+      "label": "앱이 리더에게 일을 맡긴다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@leader",
+          "title": "작업 c2",
+          "idempotencyKey": "c2"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "id": "<id:2>",
+          "threadId": "<id:2>"
+        }
+      }
+    },
+    {
+      "label": "내 일이 생기면 상세가 온다",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=3"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 2,
+          "tickets": [
+            {
+              "id": "<id:2>",
+              "title": "작업 c2",
+              "trust": "human_direct",
+              "status": "open",
+              "kind": "task"
+            }
+          ],
+          "results": [
+            {
+              "id": "<id:3>",
+              "ticket_id": "<id:2>",
+              "summary": "작업 c2",
+              "trust": "human_direct",
+              "outcome": null,
+              "kind": "human_task"
+            }
+          ],
+          "seq": 5
+        }
+      },
+      "after": {
+        "cursor": 5,
+        "list": {
+          "tickets": [
+            "<id:2>"
+          ],
+          "results": [
+            "<id:3>"
+          ]
+        }
+      }
+    },
+    {
+      "label": "같은 seq로 다시 부르면 changed:false",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=5"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "changed": false,
+          "seq": 5
+        }
+      },
+      "after": {
+        "cursor": 5,
+        "list": {
+          "tickets": [
+            "<id:2>"
+          ],
+          "results": [
+            "<id:3>"
+          ]
+        }
+      }
+    },
+    {
+      "label": "pause",
+      "event": "pause"
+    },
+    {
+      "label": "일시정지 중에는 seq 없는 {work:0}이고 커서와 목록은 그대로다",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=5"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "work": 0
+        }
+      },
+      "after": {
+        "cursor": 5,
+        "list": {
+          "tickets": [
+            "<id:2>"
+          ],
+          "results": [
+            "<id:3>"
+          ]
+        }
+      }
+    },
+    {
+      "label": "일시정지 중에는 앱 쓰기가 423이다",
+      "as": "app",
+      "request": {
+        "method": "POST",
+        "path": "/api/app/tickets",
+        "body": {
+          "to": "@dot",
+          "title": "작업 c3",
+          "idempotencyKey": "c3"
+        }
+      },
+      "response": {
+        "status": 423,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "paused"
+        }
+      }
+    },
+    {
+      "label": "resume",
+      "event": "resume"
+    },
+    {
+      "label": "재개한 뒤 같은 커서로 부른다",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=5"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "changed": false,
+          "seq": 5
+        }
+      },
+      "after": {
+        "cursor": 5,
+        "list": {
+          "tickets": [
+            "<id:2>"
+          ],
+          "results": [
+            "<id:3>"
+          ]
+        }
+      }
+    },
+    {
+      "label": "숫자가 아닌 since는 400",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=abc"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "invalid_since"
+        }
+      },
+      "after": {
+        "cursor": 5,
+        "list": {
+          "tickets": [
+            "<id:2>"
+          ],
+          "results": [
+            "<id:3>"
+          ]
+        }
+      }
+    },
+    {
+      "label": "음수 since는 400",
+      "as": "leader",
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/inbox?since=-1"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "chute-contract": "1"
+        },
+        "body": {
+          "error": "invalid_since"
+        }
+      },
+      "after": {
+        "cursor": 5,
+        "list": {
+          "tickets": [
+            "<id:2>"
+          ],
+          "results": [
+            "<id:3>"
+          ]
+        }
+      }
+    }
+  ]
+}
