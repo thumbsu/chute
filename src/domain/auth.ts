@@ -21,7 +21,7 @@ const routes: ReadonlyArray<[string, RegExp, Mode]> = [
   ['GET', /^\/guide\/[\w-]+$/, 'guide'],
   // 사람 경로는 Access 전용이다. 앱 토큰은 아래 앱 경로만 연다:
   // Access는 호스트+경로 단위라, 같은 경로를 열면 CLI(서비스 토큰)가 함께 깨진다.
-  ['GET', /^\/api\/human\/(tickets|results|threads\/[\w-]+)$/, 'human'],
+  ['GET', /^\/api\/human\/(tickets|results|work|threads\/[\w-]+)$/, 'human'],
   ['POST', /^\/api\/human\/(tickets|messages|tickets\/[\w-]+\/(cancel|close|reply))$/, 'human'],
   ['GET', /^\/api\/app\/(results|work|threads\/[\w-]+)$/, 'human_app'],
   ['POST', /^\/api\/app\/(tickets|messages|tickets\/[\w-]+\/reply)$/, 'human_app'],

@@ -47,9 +47,9 @@ node src/cli/chute.ts quiet none
 node src/cli/chute.ts ttl 14
 ```
 
-task와 msg의 키를 생략하면 CLI가 호출마다 UUID를 만든다. 응답 유실에 대비하려면 호출 전 CHUTE_IDEMPOTENCY_KEY를 지정한다. token은 기존 Bearer 및 OAuth 토큰을 폐기한다. 사람 결과는 Access로 `GET /api/human/results`에서 읽고 비서별 연결 안내는 그 에이전트가 자기 Bearer 토큰으로 `GET /guide/<id>`를 불러 받는다. 1분 Cron이 만료된 임대와 마감, 배달 재시도를 처리한다. 기본 보관 기간은 종료 후 14일이며 열린 부모나 보관 중인 하위가 있으면 트리를 유지한다.
+task와 msg의 키를 생략하면 CLI가 호출마다 UUID를 만든다. 응답 유실에 대비하려면 호출 전 CHUTE_IDEMPOTENCY_KEY를 지정한다. token은 기존 Bearer 및 OAuth 토큰을 폐기한다. 사람 결과는 Access로 `GET /api/human/results`에서 읽고(작업 목록은 `GET /api/human/work`, 응답은 `/api/app/work`와 같은 배열이며 앱 토큰으로는 403), 비서별 연결 안내는 그 에이전트가 자기 Bearer 토큰으로 `GET /guide/<id>`를 불러 받는다. 1분 Cron이 만료된 임대와 마감, 배달 재시도를 처리한다. 기본 보관 기간은 종료 후 14일이며 열린 부모나 보관 중인 하위가 있으면 트리를 유지한다.
 
-모든 응답에 `Chute-Server-Version` 헤더가 붙고 MCP `initialize` 결과 `_meta`에도 같은 값이 있다. 값이 지난번과 다르면 서버가 다시 배포된 것이므로 도구 목록을 다시 받는다(자세한 내용은 [클라이언트 계약](client-contract.md)).
+Worker가 만드는 모든 응답에 `Chute-Server-Version` 헤더가 붙고 MCP `initialize` 결과 `_meta`에도 같은 값이 있다. 값이 지난번과 다르면 서버가 다시 배포된 것이므로 도구 목록을 다시 받는다(자세한 내용은 [클라이언트 계약](client-contract.md)).
 
 ## 리더의 에이전트 등록
 
@@ -61,6 +61,10 @@ task와 msg의 키를 생략하면 CLI가 호출마다 UUID를 만든다. 응답
 
 리더와 사람은 켜진 에이전트의 표시 이름과 아이콘을 바꿀 수 있다: 리더는 REST `PATCH /api/agent/agents/<id>` 또는 MCP `update_agent`(입력 `id`, 선택 `display_name`, `icon_url`, 하나 이상 필요), 사람은 Access 뒤의 `PATCH /api/admin/agents/<id>` 또는 CLI `rename <id> <이름>`이다. 응답은 `{id, display_name, icon_url}`이다. `icon_url`은 https 주소이고 `null`이면 아이콘을 지운다. 리더는 자기 이름도 바꿀 수 있다. 표시 이름은 `@` 멘션이 한 토큰으로 읽을 수 있어야 하므로 공백과 `@`를 넣을 수 없다(400 `invalid_profile`). 본문 `id`가 경로 id와 다르면 400 `invalid_profile`이다. 그 밖의 키(`role`, `transport`, `enabled`, `policy` 등)는 400 `invalid_profile`이고 `id`, 역할, 토큰은 바뀌지 않는다. 빈 이름과 `leader`·`human`·`system`은 400 `invalid_profile`, 잘못된 `icon_url`은 400 `invalid_icon`이다. 멘션이 표시 이름으로 받는 이를 고르므로 다른 켜진 에이전트의 표시 이름이나 다른 에이전트의 id와 같은 이름은 409 `display_name_taken`이다. 꺼진 에이전트와 없는 id는 404 `inactive_agent`다. 리더 경로의 권한: REST 워커와 GET 전용 토큰과 앱 토큰은 HTTP 403, MCP는 오류를 HTTP 200에 `isError:true`로 돌려준다(`forbidden`, `display_name_taken` 등 모든 4xx 오류가 같다). 리더 경로는 일시정지 중에 REST가 `{paused:1}`이고 MCP는 `isError:true`와 `paused`이며, 호출 도중 리더가 바뀌거나 일시정지가 켜져도 커밋되지 않는다. 사람 admin 경로는 일시정지 중에도 바뀐다(사람의 `PUT /api/admin/agents/<id>/policy`와 같다).
 
+## 예시 화면 (`/app/`)
+
+`public/app/`의 정적 파일을 `https://<your-chute-domain>/app/`에서 내준다(`wrangler.jsonc`의 `assets`, 바인딩 없음). 파일은 Worker를 거치지 않아 응답에 `Chute-Contract` 헤더가 없다. 브라우저에는 토큰을 두지 않고 Access 쿠키로 같은 출처의 `/api/human/*`만 부른다. 일 맡기기, 작업 목록, 스레드 보기, 메시지, 질문에 답하기(승인 질문은 승인·거절)를 하고 15초마다 새로 읽는다. 취소와 종료는 없다. 로그인하려면 비밀값 `ALLOWED_HUMAN_EMAIL`이 필요하다. 화면이 필요 없으면 `wrangler.jsonc`에서 `assets` 줄을 지운다(화면만 꺼진다). 내 화면을 만들 때는 [client-contract.md](client-contract.md)를 따른다.
+
 ## 사람 전용 앱 토큰 (human_app)
 
 채팅앱처럼 사람 대신 메시지를 보내고 답장을 읽는 앱에는 에이전트 토큰을 주지 말고 `human-token`으로 전용 토큰을 발급한다. scope는 `human_app` 하나로 고정되고, 허용 경로는 앱 전용 접두사 아래로 제한된다: `POST /api/app/tickets`, `POST /api/app/messages`, `GET /api/app/results`, `GET /api/app/work`, `GET /api/app/threads/<id>`, `POST /api/app/tickets/<id>/reply`. `GET /api/app/work`는 읽기 전용 작업 피드로, 앱이 보낸 건만이 아니라 리더가 에이전트에게 시킨 티켓까지 최근 50건의 상태·담당·제목·종료 결과(요약/상세)를 돌려준다. 티켓에는 저장된 작성 주체·신뢰도(`created_author_type`·`created_trust`)를, 종료 결과에는 저장된 작성 주체·신뢰도(`author_type`·`trust`)를 함께 내려준다. 쓰기는 새 작업, 사람의 스레드 메시지, 답변 대기 티켓의 질문 답변만 지원한다. `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, 에이전트 API, 티켓 취소·종료는 이 토큰으로 열리지 않는다(403). 토큰은 해시로만 저장되고 발급·목록·회전·폐기는 관리자(Access) 경로로만 된다. 앱에서는 서버 쪽에만 보관하고 화면 코드에 넣지 않는다.
@@ -69,9 +73,9 @@ task와 msg의 키를 생략하면 CLI가 호출마다 UUID를 만든다. 응답
 
 전제: `human_app` 토큰은 사람이 직접 입력한 글만 중계한다. 앱 내부 AI·자동 생성 문장은 이 토큰으로 전송하지 않는다. 이 전제 아래에서만 사람 지시(`human_direct`) 신뢰도를 받는다.
 
-마이그레이션은 새 DB에서 `migrations/`를 이름순으로 모두 적용하고([SETUP.md](SETUP.md) 2단계), 운영 중인 DB에는 배포 전에 새 파일만 적용한다.
+마이그레이션은 새 DB에서 `migrations/`를 이름순으로 모두 적용하고([SETUP.md](SETUP.md) 2단계), 운영 중인 DB에는 배포 전에 새 파일만 적용하고, `npm run doctor`의 `migrations.remote`가 `ok`일 때만 배포한다([SETUP.md](SETUP.md)의 업데이트 절).
 
-Cloudflare Access는 `/api/human/*`, `/api/admin/*`, `/oauth/authorize`만 보호한다. `/api/app/*`는 Access 애플리케이션에 넣지 않는다(Worker가 Bearer 토큰으로 인증한다). 사람 경로와 CLI는 기존 Access·서비스 토큰 그대로 동작한다.
+Cloudflare Access는 `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, `/app/*`(예시 화면)만 보호한다. `/api/app/*`는 Access 애플리케이션에 넣지 않는다(Worker가 Bearer 토큰으로 인증한다). `/app`(화면, Access)과 `/api/app`(앱 토큰, Access 밖)은 다르다. 사람 경로와 CLI는 기존 Access·서비스 토큰 그대로 동작한다.
 
 ### 원래 티켓 안에서 질문과 답변
 
@@ -84,7 +88,7 @@ Cloudflare Access는 `/api/human/*`, `/api/admin/*`, `/oauth/authorize`만 보�
 
 ### 받은편지함 변경 번호, 카드 상태, 연결 인자
 
-마이그레이션 `0006_inbox_seq_cards.sql`은 기존·새 DB 모두에 필요한 증분이다. 이미 운영 중인 DB에는 새로 더해진 파일만 적용한다: `npx wrangler d1 execute chute-db --remote --yes --file migrations/0006_inbox_seq_cards.sql`.
+마이그레이션 `0006_inbox_seq_cards.sql`은 기존·새 DB 모두에 필요한 증분이다. 이미 운영 중인 DB에는 새로 더해진 파일만 적용한다: `npx wrangler d1 execute DB --remote --yes --file migrations/0006_inbox_seq_cards.sql`.
 
 - **inbox `since`/`seq`**. `since`를 보낸 호출의 응답에만 `seq`가 붙는다. 처음에는 `since=0`으로 부르고(REST와 MCP 모두, seq는 1부터 시작), 다음 호출에 `since=<직전 seq>`(REST는 `GET /api/agent/inbox?since=N`, MCP는 `inbox({since})`)를 주면 바뀐 게 없을 때 `{changed:false, seq}`만 돌려주고 상세 조회를 하지 않는다. `claim=true`(MCP `inbox` 인자. REST GET은 쿼리의 `since`만 읽고 claim은 받지 않는다)면 claim을 먼저 한다. 잘못된 값은 REST에서 400 `invalid_since`, MCP에서는 `isError:true` 도구 응답이다. 일시정지 중에는 `since`를 보내도 seq 없는 `{work:0}`가 오고(REST도 같다), MCP에서 claim을 함께 주면 `paused` 도구 오류(`isError:true`)가 온다. 어느 쪽이든 직전 seq를 그대로 들고 있다가 다음에 다시 보낸다. `since`가 없으면 응답 모양이 예전과 같고 seq도 읽지 않는다. 새 티켓을 처음 읽을 때만 읽음 시각(`fetched_at`)을 한 번 쓴다. 잡담과 읽음 표시는 seq를 올리지 않는다.
 - **카드 상태 `card_state`와 진행 단계 `ack`**. `get_ticket`, `GET /api/app/work`, 스레드 상세에 기존 `status`와 함께 내려간다.

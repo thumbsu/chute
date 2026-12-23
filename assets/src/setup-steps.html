@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>chute 설치 순서</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+
+    <linearGradient id="bg-grad" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14161A"/>
+      <stop offset="50%" stop-color="#101114"/>
+      <stop offset="100%" stop-color="#0C0D10"/>
+    </linearGradient>
+
+
+    <linearGradient id="border-grad" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#30333A"/>
+      <stop offset="50%" stop-color="#26282E"/>
+      <stop offset="100%" stop-color="#1D1F24"/>
+    </linearGradient>
+
+
+    <linearGradient id="ribbon-face" x1="192" y1="200" x2="780" y2="774" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#FBFDFE"/>
+      <stop offset="100%" stop-color="#F3F7FB"/>
+    </linearGradient>
+
+
+    <linearGradient id="ribbon-bevel" x1="200" y1="230" x2="660" y2="774" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B7D5E8"/>
+      <stop offset="38%" stop-color="#A6BACB"/>
+      <stop offset="72%" stop-color="#8996A5"/>
+      <stop offset="100%" stop-color="#6E7887"/>
+    </linearGradient>
+
+
+    <linearGradient id="slot-frame-grad" x1="273" y1="728" x2="837" y2="824" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A2B0C0"/>
+      <stop offset="30%" stop-color="#DCE7F0"/>
+      <stop offset="62%" stop-color="#F0F6FA"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+
+
+    <linearGradient id="slot-back-rim" x1="327" y1="728" x2="783" y2="728" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8E9BAC"/>
+      <stop offset="18%" stop-color="#DCE7F0"/>
+      <stop offset="44%" stop-color="#B7D5E8"/>
+      <stop offset="68%" stop-color="#EFF5FA"/>
+      <stop offset="88%" stop-color="#DCE7F0"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+
+
+    <linearGradient id="slot-cavity-grad" x1="512" y1="749" x2="512" y2="798" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050608"/>
+      <stop offset="68%" stop-color="#0B0C0F"/>
+      <stop offset="100%" stop-color="#14171D"/>
+    </linearGradient>
+
+
+    <linearGradient id="slot-ao-left" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#181E26" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#181E26" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="slot-ao-right" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#181E26" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#181E26" stop-opacity="0.48"/>
+    </linearGradient>
+
+
+    <linearGradient id="ribbon-slot-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#DCE7F0" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#9CB0C4" stop-opacity="0.28"/>
+    </linearGradient>
+
+    <clipPath id="clip-slot-frame">
+      <path d="M 327 728 L 783 728 L 837 824 L 273 824 Z M 349.2 749 L 760.8 749 L 786.4 798 L 323.6 798 Z" fill-rule="evenodd"/>
+    </clipPath>
+  </defs></svg>
+<main class="page">
+<header class="head"><span class="icon-box mark"><svg viewBox="0 0 1024 1024" aria-hidden="true">
+
+
+  <rect x="1" y="1" width="1022" height="1022" rx="220" ry="220" fill="url(#bg-grad)" stroke="url(#border-grad)" stroke-width="2"/>
+
+
+  <g>
+    <path d="M 349.2 749 L 760.8 749 L 786.4 798 L 323.6 798 Z" fill="url(#slot-cavity-grad)"/>
+    <path d="M 327 728 L 783 728 L 837 824 L 273 824 Z M 349.2 749 L 760.8 749 L 786.4 798 L 323.6 798 Z" fill="url(#slot-frame-grad)" fill-rule="evenodd"/>
+    <polygon points="327 728 783 728 760.8 749 349.2 749" fill="url(#slot-back-rim)" opacity="0.9"/>
+    <line x1="323.6" y1="798" x2="786.4" y2="798" stroke="#FFFFFF" stroke-width="1.5" opacity="0.9"/>
+    <g clip-path="url(#clip-slot-frame)">
+      <rect x="376" y="728" width="22" height="21" fill="url(#slot-ao-right)"/>
+      <rect x="464" y="728" width="14" height="21" fill="url(#slot-ao-left)"/>
+      <rect x="500" y="728" width="22" height="21" fill="url(#slot-ao-right)"/>
+      <rect x="588" y="728" width="14" height="21" fill="url(#slot-ao-left)"/>
+      <rect x="624" y="728" width="22" height="21" fill="url(#slot-ao-right)"/>
+      <rect x="712" y="728" width="14" height="21" fill="url(#slot-ao-left)"/>
+    </g>
+  </g>
+
+
+  <g>
+    <g>
+      <path d="M 192 290 L 406 504 C 443.1 541.1 464 591.5 464 644 L 464 774 L 398 774 L 398 644 C 398 609 384.1 575.4 359.3 550.7 L 192 383.3 Z" fill="url(#ribbon-face)"/>
+      <path d="M 192 371.3 L 365.3 544.7 C 391.7 571 406.5 606.7 406.5 644 L 406.5 774 L 398 774 L 398 644 C 398 609 384.1 575.4 359.3 550.7 L 192 383.3 Z" fill="url(#ribbon-bevel)"/>
+      <rect x="398" y="749" width="66" height="25" fill="url(#ribbon-slot-shade)"/>
+    </g>
+    <g>
+      <path d="M 238 200 L 523 485 C 564.6 526.6 588 583.1 588 641.9 L 588 774 L 522 774 L 522 641.9 C 522 600.6 505.6 560.9 476.3 531.6 L 192 247.3 L 192 200 Z" fill="url(#ribbon-face)"/>
+      <path d="M 192 235.3 L 482.3 525.6 C 513.2 556.5 530.5 598.3 530.5 641.9 L 530.5 774 L 522 774 L 522 641.9 C 522 600.6 505.6 560.9 476.3 531.6 L 192 247.3 Z" fill="url(#ribbon-bevel)"/>
+      <rect x="522" y="749" width="66" height="25" fill="url(#ribbon-slot-shade)"/>
+    </g>
+    <g>
+      <path d="M 374 200 L 639.9 465.9 C 686.1 512.1 712 574.6 712 639.9 L 712 774 L 646 774 L 646 639.9 C 646 592.1 627 546.4 593.3 512.6 L 280.7 200 Z" fill="url(#ribbon-face)"/>
+      <path d="M 292.7 200 L 599.3 506.6 C 634.6 541.9 654.5 589.9 654.5 639.9 L 654.5 774 L 646 774 L 646 639.9 C 646 592.1 627 546.4 593.3 512.6 L 280.7 200 Z" fill="url(#ribbon-bevel)"/>
+      <rect x="646" y="749" width="66" height="25" fill="url(#ribbon-slot-shade)"/>
+    </g>
+  </g>
+</svg></span><div><h1>설치 순서</h1><p class="sub">준비물을 챙기고 위에서 아래로 한 칸씩 따라와요</p></div><div class="legend"><span class="badge human"><span class="dot"></span>직접</span><span class="badge agent"><span class="icon-box "><svg viewBox="-32 -30 64 58" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle cx="-14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/></g></svg></span>에이전트도 가능</span></div></header>
+<article class="card prep"><h2>준비물</h2><span class="item"><span class="icon-box md"><svg viewBox="-46 -40 92 80" aria-hidden="true"><g transform="translate(0 0) scale(1)"><rect x="-40" y="-34" width="80" height="68" rx="14" fill="none" stroke="#FFFFFF" stroke-width="5"/><path d="M-18 -14 L-2 0 L-18 14 M6 14 H24" fill="none" stroke="#B7D5E8" stroke-width="6" /></g></svg></span><span>Node 24.2 이상 + npm</span></span><span class="item"><span class="icon-box md"><svg viewBox="-50 -40 100 80" aria-hidden="true"><g transform="translate(0 0) scale(1)"><rect x="-44" y="-34" width="88" height="68" rx="16" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><circle cx="0" cy="0" r="14" fill="none" stroke="#B7D5E8" stroke-width="4.5"/></g></svg></span><span>Cloudflare 계정</span></span><span class="item"><span class="icon-box md"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle r="34" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M-34 0 H34 M0 -34 Q-22 0 0 34 Q22 0 0 -34" fill="none" stroke="#A6BACB" stroke-width="4" /></g></svg></span><span>Cloudflare에 올려 둔 내 도메인</span></span><span class="item"><span class="icon-box md"><svg viewBox="-40 -36 80 72" aria-hidden="true"><g transform="translate(0 0) scale(1)"><rect x="-34" y="-30" width="68" height="60" rx="10" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M-18 -8 H18 M-18 8 H8" fill="none" stroke="#A6BACB" stroke-width="4.5" /></g></svg></span><span>코드를 받고 npm ci</span></span></article><section class="cards4"><article class="card"><div class="step-top"><span class="num ">1</span><span class="icon-box "><svg viewBox="-40 -36 80 72" aria-hidden="true"><g transform="translate(0 0) scale(1)"><rect x="-34" y="-30" width="68" height="60" rx="10" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M-18 -8 H18 M-18 8 H8" fill="none" stroke="#A6BACB" stroke-width="4.5" /></g></svg></span></div><h3>설정 파일 만들기</h3><p class="sub"><span class="line">예시 파일을 복사해서</span><span class="line">내 주소를 적어요</span></p><div class="badges"><span class="badge agent"><span class="icon-box "><svg viewBox="-32 -30 64 58" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle cx="-14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/></g></svg></span>에이전트 OK</span></div></article><article class="card"><div class="step-top"><span class="num ">2</span><span class="icon-box "><svg viewBox="-50 -52 100 106" aria-hidden="true"><g transform="translate(0 0) scale(1)"><path d="M-44 -30 V30 Q-44 48 0 48 Q44 48 44 30 V-30" fill="none" stroke="#FFFFFF" stroke-width="4.5" /><ellipse cx="0" cy="-30" rx="44" ry="16" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M-44 0 Q-44 16 0 16 Q44 16 44 0" fill="none" stroke="#A6BACB" stroke-width="4" /></g></svg></span></div><h3>DB 만들기</h3><p class="sub"><span class="line">Cloudflare에 로그인하고</span><span class="line">D1과 표를 만들어요</span></p><div class="badges"><span class="badge human"><span class="dot"></span>직접</span><span class="badge agent"><span class="icon-box "><svg viewBox="-32 -30 64 58" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle cx="-14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/></g></svg></span>에이전트 OK</span></div></article><article class="card"><div class="step-top"><span class="num ">3</span><span class="icon-box "><svg viewBox="-42 -48 84 100" aria-hidden="true"><g transform="translate(0 0) scale(1)"><path d="M0 -42 L36 -30 V6 Q36 32 0 46 Q-36 32 -36 6 V-30 Z" fill="none" stroke="#FFFFFF" stroke-width="4.5" /><circle cx="0" cy="0" r="8" fill="#B7D5E8"/></g></svg></span></div><h3>Access 설정</h3><p class="sub"><span class="line">문지기(/app 포함)와</span><span class="line">서비스 토큰을 만들어요</span></p><div class="badges"><span class="badge human"><span class="dot"></span>직접</span></div></article><article class="card"><div class="step-top"><span class="num ">4</span><span class="icon-box "><svg viewBox="-46 -40 92 86" aria-hidden="true"><g transform="translate(0 0) scale(1)"><path d="M-40 40 L-28 16 H28 L40 40 Z" fill="none" stroke="#FFFFFF" stroke-width="4.5" /><path d="M0 6 V-34 M-14 -20 L0 -34 L14 -20" fill="none" stroke="#B7D5E8" stroke-width="5.5" /></g></svg></span></div><h3>첫 배포</h3><p class="sub"><span class="line">검사를 돌리고</span><span class="line">wrangler deploy 해요</span></p><div class="badges"><span class="badge agent"><span class="icon-box "><svg viewBox="-32 -30 64 58" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle cx="-14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/></g></svg></span>에이전트 OK</span></div></article><article class="card"><div class="step-top"><span class="num ">5</span><span class="icon-box "><svg viewBox="-32 -46 64 80" aria-hidden="true"><g transform="translate(0 0) scale(1)"><rect x="-26" y="-12" width="52" height="40" rx="8" fill="none" stroke="#FFFFFF" stroke-width="4.5"/><path d="M-14 -12 V-26 Q-14 -40 0 -40 Q14 -40 14 -26 V-12" fill="none" stroke="#FFFFFF" stroke-width="4.5" /><circle cx="0" cy="8" r="5" fill="#B7D5E8"/></g></svg></span></div><h3>비밀값 넣기</h3><p class="sub"><span class="line">배포 뒤에 값을</span><span class="line">직접 입력해요</span></p><div class="badges"><span class="badge human"><span class="dot"></span>직접</span></div></article><article class="card"><div class="step-top"><span class="num ">6</span><span class="icon-box "><svg viewBox="-42 -51 84 92" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle cx="0" cy="10" r="36" fill="none" stroke="#FFFFFF" stroke-width="5"/><path d="M-12 -36 L0 -56 L12 -36 Z" fill="#FFFFFF"/></g></svg></span></div><h3>첫 리더 등록</h3><p class="sub"><span class="line">내 터미널에서 리더를</span><span class="line">만들고 토큰도 보관해요</span></p><div class="badges"><span class="badge human"><span class="dot"></span>직접</span></div></article><article class="card opt"><div class="step-top"><span class="num ">7</span><span class="icon-box "><svg viewBox="-57 -42 116 94" aria-hidden="true"><g transform="translate(-16 -14) scale(0.8)"><path d="M-44 -28 H28 Q40 -28 40 -16 V12 Q40 24 28 24 H-4 L-24 42 V24 H-32 Q-44 24 -44 12 Z" fill="none" stroke="#FFFFFF" stroke-width="4.5" /><path d="M-26 -8 H22" fill="none" stroke="#A6BACB" stroke-width="4" /><path d="M-26 8 H6" fill="none" stroke="#A6BACB" stroke-width="4" /></g><g transform="translate(24 26) scale(0.8)"><rect x="-36" y="-25" width="72" height="50" rx="8" fill="none" stroke="#FFFFFF" stroke-width="4"/><path d="M-34 -20 L0 6 L34 -20" fill="none" stroke="#FFFFFF" stroke-width="4" /></g></svg></span></div><h3>Slack·메일</h3><p class="sub"><span class="line">필요할 때만 켜요</span><span class="line">앱 만들기는 직접</span></p><div class="badges"><span class="badge human"><span class="dot"></span>직접</span></div><span class="pill opt-pill">선택</span></article><article class="card"><div class="step-top"><span class="num ">8</span><span class="icon-box "><svg viewBox="-40 -40 80 80" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle r="34" fill="none" stroke="#B7D5E8" stroke-width="4.5"/><path d="M-16 2 L-5 14 L18 -12" fill="none" stroke="#B7D5E8" stroke-width="7" /></g></svg></span></div><h3>배포 확인</h3><p class="sub"><span class="line">npm run doctor로</span><span class="line">fail이 0인지 확인해요</span></p><div class="badges"><span class="badge agent"><span class="icon-box "><svg viewBox="-32 -30 64 58" aria-hidden="true"><g transform="translate(0 0) scale(1)"><circle cx="-14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="14" cy="12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#B7D5E8" stroke-width="4"/></g></svg></span>에이전트 OK</span></div></article></section>
+</main>
+</body>
+</html>

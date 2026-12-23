@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
-import { applyMigrations } from './helpers/d1-shim';
+import { applyMigrations } from '../src/cli/migrations';
 
 const schema = (db: DatabaseSync) =>
   db

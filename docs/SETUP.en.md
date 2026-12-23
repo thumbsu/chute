@@ -13,15 +13,22 @@ Prerequisites
 ## 1. Create the config file
 
 ```sh
-cp wrangler.example.jsonc wrangler.jsonc
+test -e wrangler.jsonc && echo 'wrangler.jsonc already exists: do not overwrite' || cp wrangler.example.jsonc wrangler.jsonc
 ```
 
-Replace `<your-chute-domain>` in `wrangler.jsonc` with your address. `<your-d1-database-id>` is filled in step 2. `wrangler.jsonc` holds your own values, so it is listed in `.gitignore` and must not be committed.
+If `wrangler.jsonc` already exists (as when you reinstall), it is not overwritten, so there is nothing to do in this step. If you just created it, replace `<your-chute-domain>` in `wrangler.jsonc` with your address. `<your-d1-database-id>` is filled in step 2. `wrangler.jsonc` holds your own values, so it is listed in `.gitignore` and must not be committed.
 
 ## 2. Create D1 and apply migrations
 
 ```sh
 npx wrangler login
+```
+
+If `wrangler.jsonc` already has a real `database_id` (not a placeholder), as when you reinstall, skip both the `d1 create` and the loop below: `--update-config` overwrites the existing binding with a new empty DB. In that case apply only the missing files that `migrations.remote` in `npm run doctor` names, with `npx wrangler d1 execute DB --remote --yes --file migrations/<missing file>` (`DB` is the binding name, so it is the same DB even if `database_name` differs). Deploy only when `migrations.remote` is `ok`. If it is `skip` or `warn`, do not deploy; fix the cause (login, permission, a table changed by hand) first.
+
+Run this only when you create a new DB.
+
+```sh
 npx wrangler d1 create chute-db --binding DB --update-config
 ```
 
@@ -37,7 +44,7 @@ Each file builds on the tables and columns created by earlier ones, so skipping 
 
 Keep the human and admin paths behind Cloudflare Access. In the Zero Trust dashboard, create a self-hosted application.
 
-- Paths to protect (host is `<your-chute-domain>`): `/api/human/*`, `/api/admin/*`, `/oauth/authorize`
+- Paths to protect (host is `<your-chute-domain>`): `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, `/app/*` (the example screen)
 - Two policies: one that allows your email, and a Service Auth policy that allows the service token the CLI uses
 - Create one service token and note its Client ID and Client Secret. The CLI reads them as `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`.
 
@@ -54,7 +61,7 @@ Keep the human and admin paths behind Cloudflare Access. In the Zero Trust dashb
 
 The Worker also re-verifies the signature, issuer, audience (AUD), and subject of the JWT that Access attaches. So `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` you set in step 5 must match.
 
-If you put `/api/app/*` into Access, apps that send only a Bearer token get redirected to a login page and break.
+If you put `/api/app/*` into Access, apps that send only a Bearer token get redirected to a login page and break. `/app/*` (the example screen, behind Access) and `/api/app/*` (app token, outside Access) are different paths with similar names. The screen files under `/app/*` are served by Cloudflare as static assets, not by the Worker, so they are open without a login unless you add the path to the protected paths.
 
 ## 4. First deploy
 
@@ -82,7 +89,7 @@ npx wrangler secret put SUBSCRIPTION_ENC_KEY
 | --- | --- | --- |
 | `ACCESS_TEAM_DOMAIN` | Access team domain (`<team>.cloudflareaccess.com`) | Required to use human and admin paths |
 | `ACCESS_AUD` | AUD tag of the step 3 application | Same |
-| `ALLOWED_HUMAN_EMAIL` | Your email to allow | At least one of email or service token. The admin CLI authenticates with the service token, so the first registration in step 6 needs one |
+| `ALLOWED_HUMAN_EMAIL` | Your email to allow | At least one of email or service token. The admin CLI authenticates with the service token, so the first registration in step 6 needs one. Logging in to the example screen (`/app/`) needs the email (with only a service token, screen login is rejected) |
 | `ACCESS_SERVICE_TOKEN_ID` | Client ID of the service token. Compared with the JWT `common_name` | Same as above |
 | `SUBSCRIPTION_ENC_KEY` | Base64 of a 32-byte key (`openssl rand -base64 32`). If you change it, webhook leaders must subscribe again | Only if you use webhook (`mcp_events`) leaders |
 | `OAUTH_REDIRECT_ORIGINS` | Allowed HTTPS origins for OAuth callbacks, comma-separated. Default is `https://chatgpt.com,https://chat.openai.com` | Optional |
@@ -99,7 +106,7 @@ export CF_ACCESS_CLIENT_ID=<service token Client ID>
 export CF_ACCESS_CLIENT_SECRET=<service token Client Secret>
 ```
 
-Register the first leader. An agent must be marked `eligible` before it can become leader.
+Register the first leader. An agent must be marked `eligible` before it can become leader. An id (`<leader-id>`, `<worker-id>`) is 1 to 64 characters of ASCII letters, digits, `_` and `-` only (no Korean, spaces or `@`), and `human`, `system` and `leader` are reserved. Examples: leader `anokong`, worker `hachi`.
 
 ```sh
 node src/cli/chute.ts add <leader-id> mcp_pull
@@ -138,7 +145,26 @@ curl -i https://<your-chute-domain>/.well-known/oauth-protected-resource
 node src/cli/chute.ts agents
 ```
 
-The first call should return 200 with JSON and a `Chute-Contract` response header. The second returns the agents you just registered. On 401, recheck the Access settings and secrets from steps 3 to 5 and the `CF_ACCESS_CLIENT_*` values. To connect an MCP client next, see the connection section of [reference.md](reference.md) (Korean only).
+The first call should return 200 with JSON and a `Chute-Contract` response header. The second returns the agents you just registered. On 401, recheck the Access settings and secrets from steps 3 to 5 and the `CF_ACCESS_CLIENT_*` values.
+
+Then run the install check from the repository root. It is read-only, fixes nothing, and prints no values.
+
+```sh
+npm run doctor
+```
+
+It prints one line per check as `[ ok ]`, `[warn]`, `[FAIL]` or `[skip]`, then a summary line. You are done when there is no `FAIL` (any `FAIL` makes the exit code 1). Without `wrangler login`, the remote checks (DB migrations, secret names) are skipped. To override the address set `CHUTE_URL`; to also check the service token set `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`. Finally open `https://<your-chute-domain>/app/` in a browser and confirm the screen appears after the Access login. To connect an MCP client next, see the connection section of [reference.md](reference.md) (Korean only).
+
+## Already installed? (update)
+
+If you installed before the example screen existed, update in this order. If there are new migrations, apply just those files before deploying (see [reference.md](reference.md), Korean only).
+
+1. Get the new code.
+2. Add `"assets": { "directory": "./public" }` to `wrangler.jsonc` (`wrangler.example.jsonc` has an example).
+3. Before deploying, look at the `migrations.remote` line of `npm run doctor`. If it is `FAIL`, apply only the files the `->` hint names with `npx wrangler d1 execute DB --remote --yes --file migrations/<missing file>` and look again. Go on only when it is `ok`. If it is `skip` or `warn`, do not deploy; fix the cause (login, permission, a table changed by hand) first.
+4. Deploy again: `npx wrangler deploy`
+5. Add `/app/*` to the protected paths of the Access application.
+6. Check with `npm run doctor`.
 
 ## Run locally
 

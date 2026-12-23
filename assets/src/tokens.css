@@ -1,0 +1,55 @@
+/* chute README 그림의 설계 토큰. 모든 간격·글자·색은 여기 값만 쓴다. */
+:root {
+  /* 간격 (4의 배수) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+
+  /* 색: 차콜, 흰색, 은색, 얼음 하늘색 */
+  --bg1: #14161a;
+  --bg2: #0c0d10;
+  --panel1: #1b1d22;
+  --panel2: #22252b;
+  --edge: #30333a;
+  --white: #ffffff;
+  --silver: #a6bacb;
+  --silver2: #8996a5;
+  --ice: #b7d5e8;
+  --dark: #14161a;
+
+  /* 글자 크기와 줄 높이 (줄 높이는 4의 배수) */
+  --fs-title: 56px;
+  --lh-title: 68px;
+  --fs-h: 28px;
+  --lh-h: 36px;
+  --fs-body: 24px;
+  --lh-body: 32px;
+  --fs-sub: 20px;
+  --lh-sub: 28px;
+  --fs-note: 16px;
+  --lh-note: 24px;
+  --font: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+
+  /* 모서리 반경 */
+  --r1: 8px;
+  --r2: 16px;
+  --r3: 24px;
+
+  /* 선 굵기 */
+  --line: 2px;
+  --line-strong: 4px;
+
+  /* 고정 크기 부품 */
+  --icon-sm: 32px;
+  --icon: 64px;
+  --icon-lg: 96px;
+  --icon-xl: 112px;
+  --pill-h: 40px;
+  --badge-h: 48px;
+  --num: 40px;
+  --page-w: 1600px;
+}

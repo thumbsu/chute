@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <title>chute</title>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img class="logo" src="./logo.svg" width="40" height="40" alt="" />
+      <div>
+        <h1>chute</h1>
+        <p class="sub">리더에게 일을 맡기고, 진행을 지켜봐요.</p>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <main class="layout">
+      <section class="col">
+        <form id="task-form" class="panel" autocomplete="off">
+          <h2>일 맡기기</h2>
+          <label>누구에게
+            <input id="task-to" type="text" value="leader" maxlength="80" />
+          </label>
+          <label>제목
+            <input id="task-title" type="text" placeholder="예: 이번 주 릴리스 노트 정리" maxlength="200" required />
+          </label>
+          <label>자세한 내용 (선택)
+            <textarea id="task-body" rows="3" maxlength="10000"></textarea>
+          </label>
+          <p id="task-error" class="error" hidden></p>
+          <button id="task-submit" type="submit" class="primary">맡기기</button>
+        </form>
+
+        <div class="panel">
+          <div class="row">
+            <h2>작업</h2>
+            <button id="reload" type="button" class="ghost">새로고침</button>
+          </div>
+          <ul id="work" class="cards"></ul>
+          <p id="work-empty" class="empty" hidden>아직 맡긴 일이 없어요.</p>
+        </div>
+      </section>
+
+      <section class="col">
+        <div id="detail" class="panel">
+          <p class="empty">왼쪽에서 작업을 고르면 대화가 보여요.</p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

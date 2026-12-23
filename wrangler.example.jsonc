@@ -12,6 +12,8 @@
   // `npx wrangler d1 create chute-db --binding DB --update-config`가 database_id를 채운다. 자리표시가 남아 있으면 출력된 ID로 바꾼다.
   "d1_databases": [{ "binding": "DB", "database_name": "chute-db", "database_id": "<your-d1-database-id>" }],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // 예시 화면(/app/)을 같은 Worker가 정적 파일로 내준다. 바인딩은 없다. 화면이 필요 없으면 이 줄을 지운다.
+  "assets": { "directory": "./public" },
   "triggers": { "crons": ["*/1 * * * *"] }
 
   // 선택: 메일 깨우기(Email Routing). 쓰려면 위 "triggers" 앞에 아래 두 항목을 쉼표와 함께 더한다.

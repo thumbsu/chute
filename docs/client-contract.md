@@ -6,11 +6,11 @@
 
 ## 계약 버전
 
-- 모든 응답에 헤더 `Chute-Contract: 1`이 붙는다. 성공, 오류, 텍스트 응답이 모두 같다(`contract-version.json`).
+- Worker가 만드는 모든 응답에 헤더 `Chute-Contract: 1`이 붙는다. 성공, 오류, 텍스트 응답이 모두 같다(`contract-version.json`). 예시 화면 파일(`/app/*`)은 Worker를 거치지 않는 정적 자산이라 이 헤더가 없다.
 - MCP `initialize` 결과의 `_meta`에도 있다: `{"io.github.thumbsu.chute/contractVersion": 1}`.
 - `_meta` 키의 이름공간 `io.github.thumbsu.chute`는 프로토콜 이름이다. 어느 도메인에 배포했든 모든 배포가 같은 키를 쓴다.
 - JSON 바디에는 버전을 넣지 않는다.
-- 모든 응답에 서버 배포 버전 헤더 `Chute-Server-Version: <값>`도 붙고, MCP `initialize` 결과의 `_meta`에도 `io.github.thumbsu.chute/serverVersion`으로 같은 값이 있다. 값은 불투명한 문자열이다. 서버에 버전 바인딩이 없으면 `dev`다(`contract-rules` 시험). 값은 코드 배포뿐 아니라 설정이나 비밀값을 바꿀 때도 바뀌고, 점진 배포 중에는 응답마다 다를 수 있다. 클라이언트는 값이 지난번과 다르면 도구 목록을 다시 받는다.
+- Worker가 만드는 모든 응답에 서버 배포 버전 헤더 `Chute-Server-Version: <값>`도 붙고, MCP `initialize` 결과의 `_meta`에도 `io.github.thumbsu.chute/serverVersion`으로 같은 값이 있다. 값은 불투명한 문자열이다. 서버에 버전 바인딩이 없으면 `dev`다(`contract-rules` 시험). 값은 코드 배포뿐 아니라 설정이나 비밀값을 바꿀 때도 바뀌고, 점진 배포 중에는 응답마다 다를 수 있다. 클라이언트는 값이 지난번과 다르면 도구 목록을 다시 받는다.
 - 클라이언트는 모르는 필드와 모르는 `card_state`를 무시하거나 안전하게 표시한다.
 - 클라이언트는 자기가 아는 버전보다 큰 값을 보면 사용자에게 알린다.
 
@@ -24,6 +24,7 @@
 | 사람 앱 | `/api/app/...` |
 | 사람 | `/api/human/...` |
 
+- 사람 표면에도 작업 목록 `GET /api/human/work`가 있다(Access 전용, 앱 토큰은 403, 응답은 `GET /api/app/work`와 같은 배열이다).
 - 토큰이 없으면 401 `unauthorized`다. 앱 토큰으로 에이전트 경로를 부르면 403 `forbidden`이다.
 - 일 맡기기, 메시지, 답의 바디에는 `idempotencyKey`를 넣는다. 재시도에는 같은 키를 쓴다. 인증 방식은 [reference.md](reference.md) 참고.
 

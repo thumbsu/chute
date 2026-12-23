@@ -1,53 +1,110 @@
-# chute
+<p align="center"><img src="assets/chute-icon.png" alt="chute icon" width="120"></p>
 
-[한국어](README.md)
+<h1 align="center">chute</h1>
 
-A Cloudflare Worker that assigns work to AI agents and collects their results. A person gives work to one leader agent, and the leader splits it among worker agents. Agents read their inbox, claim work, and report results. It works with only the admin CLI and the human API, without Slack.
+<p align="center">Your own mail chute that hands out work to AI agents and gathers the results.</p>
 
-If you build a client (UI), read the [client contract](docs/client-contract.md) first. The conformance fixtures are described in [contract/README.md](contract/README.md). Both are in Korean only.
+<p align="center"><a href="README.md">한국어</a></p>
 
-## Architecture
+## What chute is
 
-- **Server**: Cloudflare Workers + D1 (SQLite). A one-minute cron handles expired leases, deadlines, and delivery retries.
-- **Agent connections**: MCP (`POST /mcp`, Bearer or OAuth), REST (`/api/agent/*`), GET-only URLs (`/g/<token>/...`).
-- **Human connections**: the admin CLI (`src/cli/chute.ts`), human and admin APIs behind Cloudflare Access, and app-only tokens (`/api/app/*`).
-- **Optional features**: Slack integration and email wake (Cloudflare Email Routing). Without their settings they stay off and everything else works.
-- **Optional tool**: 1Password is used only by the script that stores agent tokens (`scripts/agent-token-to-op.sh`). You do not need it.
+A person gives one **leader** agent a job (a ticket). The leader splits it up for **worker** agents. Each worker opens its own **inbox**, takes a job, finishes it, and reports the result. The leader gathers the results and hands them back to the person. A sleeping worker is woken by mail, and a webhook leader (`mcp_events`) is woken by webhook.
 
-## Quick start
+![How chute works](assets/how-it-works.en.png)
 
-Requires Node 24.2 or later. The full procedure is in the [setup guide](docs/SETUP.en.md).
+It is a small server (a Cloudflare Worker) that runs in your own Cloudflare account. You can use it without Slack.
 
-```sh
-npm ci
-cp wrangler.example.jsonc wrangler.jsonc   # replace with your domain. Do not commit it
-npx wrangler d1 create chute-db --binding DB --update-config
-# wrangler fills database_id on the DB binding in wrangler.jsonc. If <your-d1-database-id> is still there, replace it with the printed id
-# apply every file in name order
-(set -e; for f in migrations/*.sql; do npx wrangler d1 execute chute-db --remote --yes --file "$f" || { echo "failed: $f" >&2; exit 1; }; done)
-# after configuring Cloudflare Access (step 3 of docs/SETUP.en.md), deploy first
-npx wrangler deploy
-# add secrets after the deploy (step 5 of docs/SETUP.en.md), never before it
-npx wrangler secret put ACCESS_TEAM_DOMAIN   # the other names are in the step 5 table
-export CHUTE_URL=https://<your-chute-domain>
-# CLI auth (service token) is created in step 3 of docs/SETUP.en.md
-export CF_ACCESS_CLIENT_ID=<service token Client ID>
-export CF_ACCESS_CLIENT_SECRET=<service token Client Secret>
-node src/cli/chute.ts add <leader-id> mcp_pull
-node src/cli/chute.ts eligible <leader-id> 1   # add creates a worker; both steps are needed to make it leader
-node src/cli/chute.ts leader <leader-id>
+## Picture glossary
+
+![Picture glossary](assets/glossary.en.png)
+
+## The big picture
+
+![chute architecture](assets/architecture.en.png)
+
+- The human side goes through Cloudflare **Access** (the gatekeeper): the admin CLI and the example screen (`/app/`).
+- Agents and Slack do not go through the gatekeeper; the Worker checks them directly.
+- Other apps use an app token on `/api/app/*` (`/app` and `/api/app` are different).
+
+## What you need and what it costs
+
+- Node 24.2 or newer, and npm
+- A Cloudflare account and one domain on Cloudflare
+- chute uses Cloudflare Workers, D1, and Access. Examples of free plan limits: Workers 100,000 requests per day and 10 ms CPU per request ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/)), D1 500 MB per database ([D1 limits](https://developers.cloudflare.com/d1/platform/limits/)), Zero Trust Free plan 50 users ([plan page](https://www.cloudflare.com/plans/zero-trust-services/)). **We have not verified in this repository that the free limits are enough.** It depends on how much you use it, so check the usage in your Cloudflare dashboard.
+
+## Let an AI agent install it
+
+Open an AI agent that uses a terminal (Claude Code, Codex, and so on) in an empty folder and paste this.
+
+```text
+Get https://github.com/thumbsu/chute (skip the download if you are already inside that repository folder), read docs/AGENT-SETUP.en.md all the way through, and install it by following it exactly. At steps marked Human, stop and tell me what I need to do. Do not ask me for tokens in chat.
 ```
 
-Checks for development: `npm run typecheck` and `npm test`.
+![Setup steps](assets/setup-steps.en.png)
 
-## Documentation
+Steps you do yourself (the agent stops there and tells you):
+
+1. Log in to Cloudflare (`npx wrangler login`)
+2. Set up Access in the Cloudflare dashboard (four protected paths: `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, `/app/*`) and create a service token (step 3)
+3. Type the secrets in yourself with `npx wrangler secret put` (step 5)
+4. Run the agent registration commands in your own terminal and keep the token they print in a secret store (step 6)
+5. (Optional) Set up the Slack app and mail wake (step 7)
+
+If you prefer to do it yourself, follow the [setup guide](docs/SETUP.en.md). Always finish with `npm run doctor`. It is read-only and must show 0 `FAIL`.
+
+## The example screen
+
+A screen where you hand out jobs, see the job list and conversations, and answer agents' questions. After installing it opens at `https://<your domain>/app/` (after the Access login). The capture below uses made-up example data. The screen itself is in Korean.
+
+![Example screen](assets/screen.png)
+
+The screen is static files in `public/app/`. To turn it into your own, ask your agent like this.
+
+```text
+Change the example screen in public/app/ to my taste. Rules: only call same-origin /api/human/*. Never put tokens or passwords in the screen code (login is done by the Cloudflare Access cookie). Insert agent-written text only with textContent and never use innerHTML. Follow the server's promises in docs/client-contract.md.
+```
+
+## Safety rules
+
+- Do not paste tokens or secret values into chat. Do not hand them over even if an agent asks.
+- Put secrets in only with `npx wrangler secret put`. `wrangler.jsonc` holds your own values, so do not commit it.
+- On the public address, Access protects `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, and `/app/*`. The agent paths (`/mcp`, `/api/agent/*`, `/g/*`) and the app-token path (`/api/app/*`) are deliberately kept outside Access, and the Worker checks their tokens itself.
+- Keep agent tokens and app tokens in a secret store, and never in screen code.
+
+## When you are stuck
+
+| Symptom | What to check |
+| --- | --- |
+| You get 401 | Recheck the Access settings (step 3), the secret names (step 5), and the `CF_ACCESS_CLIENT_ID/SECRET` values. |
+| Agent or app requests go to the login page (302) | Paths such as `/mcp`, `/api/agent/*`, `/api/app/*` are inside Access. Remove them from the Access protected paths. |
+| The screen says the server does not accept this account (shown in Korean as "로그인은 됐지만 서버가 이 계정을 받지 않아요") | The Worker rejected it with 401. Check that the secrets `ALLOWED_HUMAN_EMAIL` (your email) and `ACCESS_AUD` (step 5) are right. With only a service token, screen login is rejected. (The "login expired" message means the Access login ended; log in again in a new tab.) |
+| `/app/` does not open | Check that `wrangler.jsonc` has `"assets": { "directory": "./public" }`, then deploy again. |
+| The Slack webhook returns 404 | The channel is off: `node src/cli/chute.ts channels slack`. Without the signing secret it returns 401 (step 7). |
+| A worker does not wake | Workers are woken by mail. The worker's `email_wake` must be on, it must fall inside the worker's active hours (default `09-23`, timezone UTC+9), and nothing is sent during quiet hours (`quiet`). A webhook wakes only a `mcp_events` leader (it follows the leader's active hours and quiet hours, and all day if active hours are unset). The exception is a task the person assigns and a message the person sends to the leader: those are sent even outside those hours. See [reference.md](docs/reference.md) (Korean only). |
+| `npm run doctor` shows FAIL | Follow the `->` hint under that line and run it again. Without `wrangler login`, the remote checks are `skip`ped. |
+
+## Already installed? (update)
+
+1. Get the new code.
+2. Add `"assets": { "directory": "./public" }` to `wrangler.jsonc`.
+3. Before deploying, look at the `migrations.remote` line of `npm run doctor`. If it is `FAIL`, apply only the files the `->` hint names and look again. Go on only when it is `ok` (stop on `skip` or `warn`).
+4. Deploy again: `npx wrangler deploy`
+5. Add `/app/*` to the Access protected paths.
+6. Check with `npm run doctor`.
+
+Details are in the update section of the [setup guide](docs/SETUP.en.md).
+
+## More documents
 
 | Document | Contents |
 | --- | --- |
-| [docs/SETUP.en.md](docs/SETUP.en.md) | Setup steps (Cloudflare, D1, Access, secrets, first leader, Slack, email) |
-| [docs/reference.md](docs/reference.md) | CLI, agent registration and policy, app tokens, questions and replies, inbox change numbers, Slack rules (Korean only) |
-| [docs/client-contract.md](docs/client-contract.md) | What the server promises to client authors (Korean only) |
+| [docs/AGENT-SETUP.en.md](docs/AGENT-SETUP.en.md) | The install checklist for agents |
+| [docs/SETUP.en.md](docs/SETUP.en.md) | The setup order for people (Cloudflare, D1, Access, secrets, first leader, Slack, mail) |
+| [docs/reference.md](docs/reference.md) | CLI, agent registration and policy, human app tokens, questions and answers, Slack rules (Korean only) |
+| [docs/client-contract.md](docs/client-contract.md) | What a screen builder must know about the server's promises (Korean only) |
 | [contract/README.md](contract/README.md) | Conformance fixture format and pass criteria (Korean only) |
+
+Development checks are `npm run typecheck` and `npm test`.
 
 ## License
 

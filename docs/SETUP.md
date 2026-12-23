@@ -13,15 +13,22 @@
 ## 1. 설정 파일 만들기
 
 ```sh
-cp wrangler.example.jsonc wrangler.jsonc
+test -e wrangler.jsonc && echo '이미 wrangler.jsonc가 있음: 덮어쓰지 않는다' || cp wrangler.example.jsonc wrangler.jsonc
 ```
 
-`wrangler.jsonc`의 `<your-chute-domain>`을 올릴 주소로 바꾼다. `<your-d1-database-id>`는 2단계에서 채워진다. `wrangler.jsonc`는 내 값이 들어가므로 `.gitignore`에 있고 커밋하지 않는다.
+`wrangler.jsonc`가 이미 있으면(설치를 다시 하는 경우) 덮어쓰지 않으므로 이 단계에서 할 일이 없다. 새로 만들었다면 `wrangler.jsonc`의 `<your-chute-domain>`을 올릴 주소로 바꾼다. `<your-d1-database-id>`는 2단계에서 채워진다. `wrangler.jsonc`는 내 값이 들어가므로 `.gitignore`에 있고 커밋하지 않는다.
 
 ## 2. D1 만들기와 마이그레이션
 
 ```sh
 npx wrangler login
+```
+
+이미 `wrangler.jsonc`에 자리표시가 아닌 `database_id`가 있으면(설치를 다시 하는 경우) 아래 `d1 create`와 반복문을 모두 건너뛴다. `--update-config`가 기존 바인딩을 새 빈 DB로 바꿔 쓰기 때문이다. 그때는 `npm run doctor`의 `migrations.remote`가 알려 준 빠진 파일만 `npx wrangler d1 execute DB --remote --yes --file migrations/<빠진 파일>`로 적용한다(`DB`는 바인딩 이름이라 `database_name`이 달라도 같은 DB다). 배포는 `migrations.remote`가 `ok`일 때만 한다. `skip`이나 `warn`이면 배포하지 말고 원인(로그인, 권한, 직접 바꾼 표)을 먼저 해결한다.
+
+새 DB를 만드는 경우에만 실행한다.
+
+```sh
 npx wrangler d1 create chute-db --binding DB --update-config
 ```
 
@@ -37,7 +44,7 @@ wrangler가 `wrangler.jsonc`의 `DB` 바인딩에 새 `database_id`를 채운다
 
 사람과 관리자 경로는 Cloudflare Access 뒤에 둔다. Zero Trust 대시보드에서 자체 호스팅(self-hosted) 애플리케이션을 만든다.
 
-- 보호할 경로(주소는 `<your-chute-domain>`): `/api/human/*`, `/api/admin/*`, `/oauth/authorize`
+- 보호할 경로(주소는 `<your-chute-domain>`): `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, `/app/*`(예시 화면)
 - 정책 둘: 내 이메일을 허용하는 정책, 그리고 CLI가 쓸 서비스 토큰을 허용하는 Service Auth 정책
 - 서비스 토큰 하나를 만들어 Client ID와 Client Secret을 적어 둔다. CLI가 `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`으로 쓴다.
 
@@ -54,7 +61,7 @@ wrangler가 `wrangler.jsonc`의 `DB` 바인딩에 새 `database_id`를 채운다
 
 Worker도 Access가 붙인 JWT의 서명, 발급자, 대상(AUD), 주체를 다시 검증한다. 그래서 5단계에서 넣는 `ACCESS_TEAM_DOMAIN`과 `ACCESS_AUD`가 맞아야 한다.
 
-`/api/app/*`를 Access에 넣으면 Bearer 토큰만 보내는 앱이 로그인 화면으로 보내져 깨진다.
+`/api/app/*`를 Access에 넣으면 Bearer 토큰만 보내는 앱이 로그인 화면으로 보내져 깨진다. `/app/*`(예시 화면, Access 뒤)와 `/api/app/*`(앱 토큰, Access 밖)는 이름만 비슷한 다른 경로다. 화면 파일(`/app/*`)은 Worker가 아니라 Cloudflare가 정적 자산으로 내주므로 보호 경로에 넣지 않으면 로그인 없이 열린다.
 
 ## 4. 첫 배포
 
@@ -82,7 +89,7 @@ npx wrangler secret put SUBSCRIPTION_ENC_KEY
 | --- | --- | --- |
 | `ACCESS_TEAM_DOMAIN` | Access 팀 도메인(`<team>.cloudflareaccess.com`) | 사람·관리자 경로를 쓰려면 필수 |
 | `ACCESS_AUD` | 3단계 애플리케이션의 AUD 태그 | 같음 |
-| `ALLOWED_HUMAN_EMAIL` | 허용할 내 이메일 | 이메일이나 서비스 토큰 중 하나 이상. 관리 CLI는 서비스 토큰으로 인증하므로 6단계의 첫 등록에는 서비스 토큰이 필요하다 |
+| `ALLOWED_HUMAN_EMAIL` | 허용할 내 이메일 | 이메일이나 서비스 토큰 중 하나 이상. 관리 CLI는 서비스 토큰으로 인증하므로 6단계의 첫 등록에는 서비스 토큰이 필요하다. 예시 화면(`/app/`)에 로그인하려면 이메일이 필요하다(서비스 토큰만 있으면 화면 로그인이 거절된다) |
 | `ACCESS_SERVICE_TOKEN_ID` | 서비스 토큰의 Client ID. JWT의 `common_name`과 비교한다 | 위와 같음 |
 | `SUBSCRIPTION_ENC_KEY` | 32바이트 키의 Base64(`openssl rand -base64 32`). 키를 바꾸면 웹훅 리더는 다시 구독해야 한다 | 웹훅(`mcp_events`) 리더를 쓸 때만 |
 | `OAUTH_REDIRECT_ORIGINS` | OAuth 콜백으로 허용할 HTTPS 출처, 쉼표로 구분. 기본은 `https://chatgpt.com,https://chat.openai.com` | 선택 |
@@ -99,7 +106,7 @@ export CF_ACCESS_CLIENT_ID=<서비스 토큰 Client ID>
 export CF_ACCESS_CLIENT_SECRET=<서비스 토큰 Client Secret>
 ```
 
-첫 리더를 등록한다. 리더가 되려면 먼저 `eligible`을 켜야 한다.
+첫 리더를 등록한다. 리더가 되려면 먼저 `eligible`을 켜야 한다. id(`<leader-id>`, `<worker-id>`)는 영문 알파벳, 숫자, `_`, `-`만 1~64자이고(한글, 공백, `@` 불가) `human`, `system`, `leader`는 쓸 수 없다. 예: 리더 `anokong`, 워커 `hachi`.
 
 ```sh
 node src/cli/chute.ts add <leader-id> mcp_pull
@@ -138,7 +145,26 @@ curl -i https://<your-chute-domain>/.well-known/oauth-protected-resource
 node src/cli/chute.ts agents
 ```
 
-첫 호출은 200과 JSON, 응답 헤더 `Chute-Contract`가 보여야 한다. 둘째 호출은 방금 등록한 에이전트 목록을 돌려준다. 401이면 3~5단계의 Access 설정과 비밀값과 `CF_ACCESS_CLIENT_*` 값을 다시 본다. 이어서 MCP 클라이언트 연결은 [reference.md](reference.md)의 연결 절을 본다.
+첫 호출은 200과 JSON, 응답 헤더 `Chute-Contract`가 보여야 한다. 둘째 호출은 방금 등록한 에이전트 목록을 돌려준다. 401이면 3~5단계의 Access 설정과 비밀값과 `CF_ACCESS_CLIENT_*` 값을 다시 본다.
+
+그 뒤 저장소 루트에서 설치 점검을 돌린다. 읽기 전용이고 아무것도 고치지 않으며 값은 출력하지 않는다.
+
+```sh
+npm run doctor
+```
+
+한 줄에 하나씩 `[ ok ]`, `[warn]`, `[FAIL]`, `[skip]`이 나오고 마지막 줄에 요약이 나온다. `FAIL`이 하나도 없어야 끝이다(`FAIL`이 있으면 종료 코드가 1이다). `wrangler login`이 되어 있지 않으면 원격 점검(DB 마이그레이션, 비밀값 이름)은 건너뛴다. 주소를 덮어쓰려면 `CHUTE_URL`을, 서비스 토큰도 점검하려면 `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`을 정해 둔다. 끝으로 브라우저에서 `https://<your-chute-domain>/app/`을 열어 Access 로그인 뒤 화면이 뜨는지 본다. 이어서 MCP 클라이언트 연결은 [reference.md](reference.md)의 연결 절을 본다.
+
+## 이미 설치했다면 (업데이트)
+
+예시 화면이 생기기 전에 설치했다면 이 순서로 올린다. 새 마이그레이션이 있으면 배포 전에 그 파일만 적용한다([reference.md](reference.md)).
+
+1. 새 코드를 받는다.
+2. `wrangler.jsonc`에 `"assets": { "directory": "./public" }`를 더한다(`wrangler.example.jsonc`에 예가 있다).
+3. 배포하기 전에 `npm run doctor`의 `migrations.remote` 줄을 본다. `FAIL`이면 `->`가 알려 준 파일만 `npx wrangler d1 execute DB --remote --yes --file migrations/<빠진 파일>`로 적용하고 다시 본다. `ok`일 때만 다음으로 간다. `skip`이나 `warn`이면 배포하지 말고 원인(로그인, 권한, 직접 바꾼 표)을 먼저 해결한다.
+4. 다시 배포한다: `npx wrangler deploy`
+5. Access 애플리케이션의 보호 경로에 `/app/*`를 더한다.
+6. `npm run doctor`로 확인한다.
 
 ## 로컬 실행
 

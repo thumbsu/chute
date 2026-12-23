@@ -1,10 +1,6 @@
 /// <reference types="node" />
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { readdirSync, readFileSync } from 'node:fs';
-export function applyMigrations(sqlite: DatabaseSync, dir = 'migrations') {
-  for (const file of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort())
-    sqlite.exec(readFileSync(dir + '/' + file, 'utf8'));
-}
+import { applyMigrations } from '../../src/cli/migrations';
 export function fixture() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
