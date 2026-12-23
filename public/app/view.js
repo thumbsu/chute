@@ -64,6 +64,40 @@ export function waitingQuestion(thread, ticket) {
   return { author: typeof m.author_id === 'string' ? m.author_id : '', body: typeof m.body === 'string' ? m.body : '' };
 }
 
+/**
+ * 초안·busy·알림의 칸 키(msg:<스레드>, reply:<스레드>:<티켓>:<질문>, task)에서 스레드를 꺼낸다. 일 맡기기 키는 null이다.
+ * @param {string} key
+ */
+export function threadOf(key) {
+  const [kind, thread] = key.split(':');
+  return kind === 'msg' || kind === 'reply' ? thread : null;
+}
+
+/**
+ * 닫힌 질문의 답 초안을 메시지 칸으로 옮길 것인가(U8'). 공백뿐이거나, 그 질문의 답으로 같은 글이 서버 대화에 있으면 옮기지 않는다.
+ * @param {{messages?: any[]} | null | undefined} thread
+ * @param {string} ticketId
+ * @param {string} questionId
+ * @param {string} draft
+ */
+export function movesDraft(thread, ticketId, questionId, draft) {
+  const body = draft.trim();
+  if (!body) return false;
+  return !(thread?.messages ?? []).some((m) => m?.kind === 'answer' && m.ticket_id === ticketId && m.question_id === questionId && m.body === body);
+}
+
+/**
+ * 비지 않은 초안이 있는데 작업 목록에도 없고 지금 열려 있지도 않은 스레드 id(U10).
+ * @param {Map<string, string>} drafts
+ * @param {unknown[]} workThreadIds
+ * @param {string | null} currentId
+ */
+export function orphanThreads(drafts, workThreadIds, currentId) {
+  const shown = new Set([...workThreadIds, currentId]);
+  const ids = [...drafts].filter(([, value]) => value.trim()).map(([key]) => threadOf(key));
+  return [...new Set(ids)].filter((id) => id && !shown.has(id));
+}
+
 const text = (...parts) => parts.filter((p) => typeof p === 'string' && p.length > 0).join('\n');
 
 /**
@@ -105,6 +139,17 @@ export function classify(status, body, type) {
   if (status === 409) return 'refetch';
   if (status >= 200 && status < 300) return body === null || body === undefined ? 'error' : 'ok';
   return 'error';
+}
+
+// 이 화면이 아는 클라이언트 계약 버전. 서버 src/core/contract.ts의 CONTRACT_VERSION과 같은 값이다.
+export const CONTRACT_VERSION = 1;
+
+/**
+ * 서버의 Chute-Contract가 화면이 아는 버전보다 크면 보일 안내, 아니면 null(U9). 헤더가 없어도 null이다.
+ * @param {unknown} version
+ */
+export function newerContract(version) {
+  return typeof version === 'number' && version > CONTRACT_VERSION ? '서버가 더 새 버전(v' + version + ')이에요. 화면을 새로 받아 주세요.' : null;
 }
 
 /** 오류 코드를 사람이 읽는 말로. 모르는 코드는 일반 오류다. */

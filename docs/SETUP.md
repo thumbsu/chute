@@ -106,7 +106,9 @@ export CF_ACCESS_CLIENT_ID=<서비스 토큰 Client ID>
 export CF_ACCESS_CLIENT_SECRET=<서비스 토큰 Client Secret>
 ```
 
-첫 리더를 등록한다. 리더가 되려면 먼저 `eligible`을 켜야 한다. id(`<leader-id>`, `<worker-id>`)는 영문 알파벳, 숫자, `_`, `-`만 1~64자이고(한글, 공백, `@` 불가) `human`, `system`, `leader`는 쓸 수 없다. 예: 리더 `anokong`, 워커 `hachi`.
+첫 리더를 등록한다. 리더가 되려면 먼저 `eligible`을 켜야 한다. id(`<leader-id>`, `<worker-id>`)는 영문 알파벳, 숫자, `_`, `-`만 1~64자이고(한글, 공백, `@` 불가) `human`, `system`, `leader`는 쓸 수 없고, 다른 켜진 에이전트의 표시 이름과 같아도 안 된다. 예: 리더 `anokong`, 워커 `hachi`. 표시 이름은 나중에 바꿀 수 있지만 id는 못 바꾼다.
+
+먼저 `node src/cli/chute.ts agents`로 이미 등록된 에이전트를 본다. 다시 설치하는 경우 쓰려던 id가 이미 있고 켜져 있으면(`enabled`가 1) 그 id의 `add`는 건너뛴다. 꺼진(`enabled` 0) id는 다시 켤 수 없으니 새 id로 `add`한다(같은 id로 `add`를 하면 `{"error":"already_exists"}`가 나오고 토큰은 나오지 않는다).
 
 ```sh
 node src/cli/chute.ts add <leader-id> mcp_pull

@@ -105,7 +105,7 @@ Care:
 Good to know:
 
 - What you do in the Space is recorded as your instruction, along with which app token wrote it.
-- The job list shows up to the latest 50. Cancelling or closing jobs is not possible with this token (use the CLI or Slack).
+- The job list shows the latest 50 and every job that is waiting for an answer. Cancelling or closing jobs is not possible with this token (use the CLI or Slack).
 - If the token may have leaked, change it with `node src/cli/chute.ts human-token-rotate my-space` or turn it off with `node src/cli/chute.ts human-token-disable my-space`.
 - If the app cannot read from a secret store, do not paste the token into a chat; use the built-in screen below instead.
 

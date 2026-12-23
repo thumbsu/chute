@@ -106,7 +106,9 @@ export CF_ACCESS_CLIENT_ID=<service token Client ID>
 export CF_ACCESS_CLIENT_SECRET=<service token Client Secret>
 ```
 
-Register the first leader. An agent must be marked `eligible` before it can become leader. An id (`<leader-id>`, `<worker-id>`) is 1 to 64 characters of ASCII letters, digits, `_` and `-` only (no Korean, spaces or `@`), and `human`, `system` and `leader` are reserved. Examples: leader `anokong`, worker `hachi`.
+Register the first leader. An agent must be marked `eligible` before it can become leader. An id (`<leader-id>`, `<worker-id>`) is 1 to 64 characters of ASCII letters, digits, `_` and `-` only (no Korean, spaces or `@`), and `human`, `system` and `leader` are reserved; an id also cannot equal another enabled agent's display name. Examples: leader `anokong`, worker `hachi`. The display name can be changed later; the id cannot.
+
+First look at the agents that are already registered with `node src/cli/chute.ts agents`. When you reinstall and an id you meant to use is already there and enabled (`enabled` 1), skip `add` for that id. A disabled id (`enabled` 0) cannot be turned back on, so `add` a new id instead (`add` with the same id prints `{"error":"already_exists"}` and no token).
 
 ```sh
 node src/cli/chute.ts add <leader-id> mcp_pull

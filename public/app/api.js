@@ -29,7 +29,8 @@ export function createApi({ fetchFn = (...a) => fetch(...a), uuid = () => crypto
         data = null;
       }
     }
-    return { kind: classify(res.status, data, res.type), status: res.status, data };
+    // 헤더가 없으면 0이다. 새 버전인지의 판정은 view.js의 newerContract가 한다.
+    return { kind: classify(res.status, data, res.type), status: res.status, data, contract: Number(res.headers.get('Chute-Contract')) };
   }
 
   // 쓰기 한 번은 행동 하나이고 키 하나다(P4). 같은 칸(slot)에서 같은 내용을 다시 보내면 같은 키를 쓰고,

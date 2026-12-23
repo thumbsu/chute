@@ -44,7 +44,7 @@
 
 ### 읽기 응답
 
-- `GET /api/app/work`는 배열이다. `{work: [...]}` 같은 껍데기가 없다.
+- `GET /api/app/work`는 배열이다. `{work: [...]}` 같은 껍데기가 없다. 최근 50건과, 답을 기다리는 작업 전부를 최신순으로 담는다(서버 시험이 확인한다). 그래서 50건을 넘을 수 있다.
   - 항목 필드: `id`, `thread_id`, `parent_id`, `kind`, `from_id`, `to_id`, `created_author_type`, `created_trust`, `status`, `waiting_question_id`, `title`, `body`, `source`, `created_at`, `closed_at`, `close_reason`, `fetched_at`, `claimed_at`, `card_state`, `ack`, `result`
   - `waiting_question_id`는 질문 대기 중일 때만 값이 있다.
   - `result`는 종료 결과다. 없으면 `null`이다. 있으면 `{id, outcome, summary, detail, author_id, author_type, trust, created_at}`다.

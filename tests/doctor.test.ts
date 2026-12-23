@@ -284,7 +284,7 @@ it('database_name이 없고 binding과 database_id만 있어도 비밀값과 마
   const r = byId(checks);
   expect(r['secrets.access'].status).toBe('ok');
   expect(r['migrations.remote'].status).toBe('fail');
-  expect(r['migrations.remote'].fix).toContain('wrangler d1 execute DB --remote --file migrations/' + files[files.length - 1]);
+  expect(r['migrations.remote'].fix).toContain('wrangler d1 execute DB --remote --yes --file migrations/' + files[files.length - 1]);
   expect(exec.calls.filter((c) => c[0] === 'd1').every((c) => c[2] === 'DB')).toBe(true);
   expect(exec.calls.map((c) => c[0])).toContain('secret');
 });

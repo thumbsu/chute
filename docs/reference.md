@@ -67,7 +67,7 @@ Worker가 만드는 모든 응답에 `Chute-Server-Version` 헤더가 붙고 MCP
 
 ## 사람 전용 앱 토큰 (human_app)
 
-채팅앱처럼 사람 대신 메시지를 보내고 답장을 읽는 앱에는 에이전트 토큰을 주지 말고 `human-token`으로 전용 토큰을 발급한다. scope는 `human_app` 하나로 고정되고, 허용 경로는 앱 전용 접두사 아래로 제한된다: `POST /api/app/tickets`, `POST /api/app/messages`, `GET /api/app/results`, `GET /api/app/work`, `GET /api/app/threads/<id>`, `POST /api/app/tickets/<id>/reply`. `GET /api/app/work`는 읽기 전용 작업 피드로, 앱이 보낸 건만이 아니라 리더가 에이전트에게 시킨 티켓까지 최근 50건의 상태·담당·제목·종료 결과(요약/상세)를 돌려준다. 티켓에는 저장된 작성 주체·신뢰도(`created_author_type`·`created_trust`)를, 종료 결과에는 저장된 작성 주체·신뢰도(`author_type`·`trust`)를 함께 내려준다. 쓰기는 새 작업, 사람의 스레드 메시지, 답변 대기 티켓의 질문 답변만 지원한다. `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, 에이전트 API, 티켓 취소·종료는 이 토큰으로 열리지 않는다(403). 토큰은 해시로만 저장되고 발급·목록·회전·폐기는 관리자(Access) 경로로만 된다. 앱에서는 서버 쪽에만 보관하고 화면 코드에 넣지 않는다.
+채팅앱처럼 사람 대신 메시지를 보내고 답장을 읽는 앱에는 에이전트 토큰을 주지 말고 `human-token`으로 전용 토큰을 발급한다. scope는 `human_app` 하나로 고정되고, 허용 경로는 앱 전용 접두사 아래로 제한된다: `POST /api/app/tickets`, `POST /api/app/messages`, `GET /api/app/results`, `GET /api/app/work`, `GET /api/app/threads/<id>`, `POST /api/app/tickets/<id>/reply`. `GET /api/app/work`는 읽기 전용 작업 피드로, 앱이 보낸 건만이 아니라 리더가 에이전트에게 시킨 티켓까지, 최근 50건과 답을 기다리는 작업 전부의 상태·담당·제목·종료 결과(요약/상세)를 돌려준다. 티켓에는 저장된 작성 주체·신뢰도(`created_author_type`·`created_trust`)를, 종료 결과에는 저장된 작성 주체·신뢰도(`author_type`·`trust`)를 함께 내려준다. 쓰기는 새 작업, 사람의 스레드 메시지, 답변 대기 티켓의 질문 답변만 지원한다. `/api/human/*`, `/api/admin/*`, `/oauth/authorize`, 에이전트 API, 티켓 취소·종료는 이 토큰으로 열리지 않는다(403). 토큰은 해시로만 저장되고 발급·목록·회전·폐기는 관리자(Access) 경로로만 된다. 앱에서는 서버 쪽에만 보관하고 화면 코드에 넣지 않는다.
 
 앱 토큰으로 쓴 티켓·메시지·결과 행에는 출처가 `app:<토큰 id>`로 남는다(사람 API는 `api`, Slack은 채널 이름). 신뢰도는 사람 지시(`human_direct`)를 유지하되 어느 앱이 썼는지는 행에서 갈린다. 일시정지(`pause`) 중에는 앱 토큰 쓰기가 423으로 막히고 읽기는 된다.
 

@@ -178,7 +178,7 @@ export function checkMigrations(expected: Expected[], remote: string, db: string
       'migrations.remote',
       'fail',
       (remote === '' ? '원격 DB가 비어 있음. ' : '원격 DB에 chute 표가 하나도 없음. ') + all[0] + '부터 빠짐 (빠진 파일 ' + all.length + '개)',
-      '이름순으로 적용한다: ' + all.map((f) => `npx wrangler d1 execute ${db} --remote --file migrations/${f}`).join(' && '),
+      '이름순으로 적용한다: ' + all.map((f) => `npx wrangler d1 execute ${db} --remote --yes --file migrations/${f}`).join(' && '),
     );
   }
   if (matched === expected.length - 1) return check('migrations.remote', 'ok', '원격 DB가 마이그레이션 ' + expected.length + '개와 같음');
@@ -194,7 +194,7 @@ export function checkMigrations(expected: Expected[], remote: string, db: string
     'migrations.remote',
     'fail',
     missing[0] + '부터 빠짐 (빠진 파일 ' + missing.length + '개)',
-    '이름순으로 적용한다: ' + missing.map((f) => `npx wrangler d1 execute ${db} --remote --file migrations/${f}`).join(' && '),
+    '이름순으로 적용한다: ' + missing.map((f) => `npx wrangler d1 execute ${db} --remote --yes --file migrations/${f}`).join(' && '),
   );
 }
 

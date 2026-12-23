@@ -84,6 +84,9 @@ export async function admin(e: Env, name: string, p: Input) {
 
 export const guideAgent = (e: Env, id: string) =>
   stmt(e, 'SELECT transport,role FROM agents WHERE id=? AND enabled=1', id).first();
+// 사람 읽기 응답에서 내부 키를 뺀다(S2). 행 전체를 읽는 반환은 모두 이 함수를 지난다.
+const publicRows = (list: any[]) => list.map(({ idem_key, last_op_nonce, dispatch_id, dispatch_key, ...row }) => row);
+
 export async function humanView(e: Env, name: string, id: string) {
   if (name === 'threads') {
     const related = (table: string) =>
@@ -109,11 +112,12 @@ export async function humanView(e: Env, name: string, id: string) {
     });
     const messages = [...oldMessages, ...replies].sort((a, b) => a.created_at - b.created_at);
     if (!tickets.length && !messages.length && !results.length) throw new Fault(404, 'not_found');
-    return { thread_id: id, tickets, results, messages };
+    return { thread_id: id, tickets: publicRows(tickets), results: publicRows(results), messages: publicRows(messages) };
   }
   if (name === 'work') {
     // 앱 작업 피드: 앱이 보낸 건만이 아니라 리더가 에이전트에게 시킨 티켓까지
     // 상태와 종료 결과를 함께 돌려준다. 읽기 전용이며 내부 키(idem/dispatch/nonce)는 내보내지 않는다.
+    // 범위(S1): 최근 50건과, 나이와 상관없이 답을 기다리는 작업 전부.
     const list = await rows(
       stmt(
         e,
@@ -128,10 +132,12 @@ export async function humanView(e: Env, name: string, id: string) {
          (SELECT ask_type FROM ticket_replies WHERE id=t.waiting_question_id) AS ask_type
          FROM tickets t
          LEFT JOIN results r ON r.ticket_id=t.id AND r.kind IN ('closed','final')
-         ORDER BY t.created_at DESC,t.rowid DESC LIMIT 50`,
+         WHERE t.id IN (SELECT id FROM tickets ORDER BY created_at DESC,rowid DESC LIMIT 50)
+           OR (t.status='open' AND t.waiting_question_id IS NOT NULL)
+         ORDER BY t.created_at DESC,t.rowid DESC`,
       ),
     );
-    return list.map((t: any) => {
+    return publicRows(list.map((t: any) => {
       const {
         result_id,
         result_outcome,
@@ -166,8 +172,8 @@ export async function humanView(e: Env, name: string, id: string) {
             }
           : null,
       };
-    });
+    }));
   }
   const query = name === 'results' ? "SELECT * FROM results WHERE audience='human'" : 'SELECT * FROM tickets';
-  return rows(stmt(e, query + ' ORDER BY created_at DESC,rowid DESC LIMIT 50'));
+  return publicRows(await rows(stmt(e, query + ' ORDER BY created_at DESC,rowid DESC LIMIT 50')));
 }
