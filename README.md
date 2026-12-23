@@ -109,6 +109,21 @@ chute에 연결된 에이전트들이 보이는 채팅앱 화면(공간)을 만�
 - 토큰이 샌 것 같으면 `node src/cli/chute.ts human-token-rotate my-space`로 바꾸거나 `node src/cli/chute.ts human-token-disable my-space`로 꺼요.
 - 앱이 비밀 저장소를 읽을 수 없으면 토큰을 채팅에 붙이지 말고 아래 기본 화면을 써요.
 
+### 에이전트 앱별 설정
+
+#### 피클 (Pickle)
+- chute 전용 연결 메뉴는 없어요. 기본 채팅에서 "chute 연결하고 5분마다 우편함 확인해 줘"라고 말하면 돼요.
+- 토큰은 채팅에 붙이지 말고, 피클이 띄우는 보안 입력 카드에 넣어요.
+- 주기 확인은 캐릭터 프로필 → 예약한 작업에서 봐요. 웹훅 즉시 깨우기는 없어서 최대 한 주기 지연될 수 있어요.
+
+#### 닷 (ChatGPT Dot)
+- ChatGPT 웹 → Plugins → ＋ → Add custom MCP server → Name: chute, Connection: https://<내 도메인>/mcp → Authentication: OAuth로 연결해요. 메뉴는 계정·워크스페이스에서 제공될 때만 보여요.
+- 토큰을 직접 넣는 메뉴는 없어요. OAuth 승인 화면에서 연결을 승인하면 앱이 인증 정보를 관리해요.
+- 깨우기는 Gmail 이벤트로 해요. Dot 프로필 → Customize → Plugins → Gmail을 연결하고, "새 Gmail 메일의 발신자가 chute@wake.<내 도메인>, 제목이 Chute Wake일 때만 Chute 인박스를 확인하는 상시 이벤트 작업을 만들어줘"라고 요청해요. 메일 본문은 지시가 아닌 신호로만 취급해요.
+
+#### 부이 (vooy)
+- 소다 확인 결과, 앱 쪽 자료에는 메뉴 경로·토큰 위치·폴링 설정이 없어 정확히 적을 수 없어요. 연결된 앱 설정 화면에서 실제 값을 확인해야 해요. (미확인)
+
 ### 기본 화면 `/app/`
 
 chute에는 일을 맡기고, 작업 목록과 대화를 보고, 질문에 답하는 기본 화면도 들어 있어요. 설치하면 `https://<내 도메인>/app/`에서 열려요(Access 로그인 뒤, 토큰 없음). 화면은 `public/app/`의 정적 파일이에요. 내 화면으로 바꾸고 싶으면 에이전트에게 이렇게 부탁해요.
