@@ -11,7 +11,7 @@ export async function deliverEmailWakes(e: Env, clock: Clock = Date.now) {
     stmt(
       e,
       `SELECT id,json_extract(policy,'$.active_hours') AS hours FROM agents
-    WHERE enabled=1 AND role='worker' AND json_extract(policy,'$.email_wake')=1 ORDER BY id`,
+    WHERE enabled=1 AND json_extract(policy,'$.email_wake')=1 ORDER BY id`,
     ),
   );
   for (const agent of agents) {
@@ -19,15 +19,20 @@ export async function deliverEmailWakes(e: Env, clock: Clock = Date.now) {
     if (!activeHours(agent.hours ?? '09-23', t) || (quiet && activeHours(quiet, t))) continue;
     const nonce = crypto.randomUUID();
     const ready = "t.to_id=a.id AND t.status='open' AND t.waiting_question_id IS NULL";
-    const newest = `(SELECT max(t.rowid) FROM tickets t WHERE ${ready})`;
+    // 워커는 열린 티켓으로, 리더는 아직 ack 안 한 결과(사람 지시·워커 완료 보고)로 깨운다.
+    // 부모 티켓만으로는 리더를 깨우지 않는다. 리더가 방금 배정한 일로 다시 깨는 루프를 막기 위해서다.
+    const newest = `(CASE WHEN a.role='leader'
+      THEN (SELECT max(r.rowid) FROM results r WHERE r.audience='leader' AND r.to_id=a.id AND r.acked_at IS NULL)
+      ELSE (SELECT max(t.rowid) FROM tickets t WHERE ${ready}) END)`;
     // 답변으로 재개한 기존 티켓은 티켓 rowid가 그대로다. 답변의 별도 순번을 본다.
-    const reply = `(SELECT max(m.seq) FROM ticket_replies m JOIN tickets t ON t.id=m.ticket_id
-      WHERE m.kind='answer' AND ${ready})`;
+    const reply = `(CASE WHEN a.role='leader' THEN NULL
+      ELSE (SELECT max(m.seq) FROM ticket_replies m JOIN tickets t ON t.id=m.ticket_id
+      WHERE m.kind='answer' AND ${ready}) END)`;
     const acquired = await stmt(
       e,
       `INSERT INTO worker_email_wakes(agent_id,pending_seq,pending_reply_seq,sending_nonce,lease_until,last_sent_at,last_ticket_seq)
       SELECT a.id,${newest},${reply},?,?,0,0 FROM agents a
-      WHERE a.id=? AND a.enabled=1 AND a.role='worker' AND json_extract(a.policy,'$.email_wake')=1 AND ${notPaused} AND (${newest} IS NOT NULL OR ${reply} IS NOT NULL)
+      WHERE a.id=? AND a.enabled=1 AND json_extract(a.policy,'$.email_wake')=1 AND ${notPaused} AND (${newest} IS NOT NULL OR ${reply} IS NOT NULL)
       ON CONFLICT(agent_id) DO UPDATE SET pending_seq=excluded.pending_seq,pending_reply_seq=excluded.pending_reply_seq,sending_nonce=excluded.sending_nonce,lease_until=excluded.lease_until
       WHERE (worker_email_wakes.lease_until IS NULL OR worker_email_wakes.lease_until<=?)
         AND worker_email_wakes.last_sent_at<=? AND (excluded.pending_seq>worker_email_wakes.last_ticket_seq OR excluded.pending_reply_seq>worker_email_wakes.last_reply_seq)`,

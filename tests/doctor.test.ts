@@ -40,12 +40,13 @@ it('문자열 안의 // 와 /* 는 주석으로 보지 않는다', () => {
 
 it('바인딩 점검: DB·cron은 없으면 fail, 버전과 화면은 없으면 warn', () => {
   const ok = checkBindings(parseConfig(stripJsonc(filled))!);
-  expect(ok.map((c) => c.status)).toEqual(['ok', 'ok', 'ok', 'ok']);
+  expect(ok.map((c) => c.status)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
   const bare = checkBindings({});
   expect(Object.fromEntries(bare.map((c) => [c.id, c.status]))).toEqual({
     'config.d1': 'fail',
     'config.version': 'warn',
     'config.cron': 'fail',
+    'config.email-wake': 'ok',
     'config.assets': 'warn',
   });
 });
@@ -223,7 +224,7 @@ it('점검 하나가 던져도 그 점검만 fail이고 나머지와 요약은 �
 it('설정 점검 하나가 실제로 던지면 실행기 guard가 그 점검만 fail로 남기고 나머지는 판정한다', async () => {
   const config = new Proxy({}, { get: (_t, key) => { if (key === 'd1_databases') throw new TypeError('LEAK-CONFIG-MARK'); return undefined; } });
   const out = (await Promise.all(BINDING_CHECKS.map(([id, run]) => guard(id, () => run(config as never))))).flat();
-  expect(out.map((c) => [c.id, c.status])).toEqual([['config.d1', 'fail'], ['config.version', 'warn'], ['config.cron', 'fail'], ['config.assets', 'warn']]);
+  expect(out.map((c) => [c.id, c.status])).toEqual([['config.d1', 'fail'], ['config.version', 'warn'], ['config.cron', 'fail'], ['config.email-wake', 'ok'], ['config.assets', 'warn']]);
   expect(out[0].message).toContain('TypeError');
   expect(JSON.stringify(out)).not.toContain('LEAK-CONFIG-MARK');
 });

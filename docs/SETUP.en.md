@@ -137,7 +137,7 @@ Sends a signal to your mailbox when a worker agent has new work.
 
 1. Turn on Cloudflare Email Routing for the domain and verify the destination address.
 2. Add `vars` (`WAKE_EMAIL_FROM`, `WAKE_EMAIL_TO`) and a `send_email` entry to `wrangler.jsonc`. The comments in `wrangler.example.jsonc` show an example. If you omit `WAKE_EMAIL_TO`, mail goes to `ALLOWED_HUMAN_EMAIL`.
-3. Enable it per agent: `node src/cli/chute.ts email-wake <id> 1`. The default active hours are `09-23`, and the time zone is fixed at UTC+9. To change them, set the policy `active_hours`. Set quiet hours with `node src/cli/chute.ts quiet 23-08` and turn them off with `quiet none`. See the worker policy description in [reference.md](reference.md) (Korean only) for details.
+3. Enable it per agent (leader included; a leader wakes on unacked human instructions and worker completion reports, not on the parent ticket it just dispatched): `node src/cli/chute.ts email-wake <id> 1`. The default active hours are `09-23`, and the time zone is fixed at UTC+9. To change them, set the policy `active_hours`. Set quiet hours with `node src/cli/chute.ts quiet 23-08` and turn them off with `quiet none`. See the worker policy description in [reference.md](reference.md) (Korean only) for details.
 4. Deploy again.
 
 ## 8. Verify the deployment
