@@ -49,7 +49,7 @@
   - `waiting_question_id`는 질문 대기 중일 때만 값이 있다.
   - `result`는 종료 결과다. 없으면 `null`이다. 있으면 `{id, outcome, summary, detail, author_id, author_type, trust, created_at}`다.
 - `GET /api/app/threads/<id>`는 `{thread_id, tickets, results, messages}`다.
-  - 질문과 답 메시지(`kind`가 question 또는 answer)의 필드: `id`, `ticket_id`, `thread_id`, `kind`, `question_id`, `author_id`, `source`, `body`, `created_at`, `ask_type`, `decision`, `author_type`, `trust`
+  - 질문과 답 메시지(`kind`가 question 또는 answer)의 필드: `id`, `ticket_id`, `thread_id`, `kind`, `question_id`, `author_id`, `source`, `body`, `created_at`, `ask_type`, `decision`, `content_hash`, `author_type`, `trust`
   - `tickets[]`는 작업 항목과 같은 `card_state`, `ack`, `waiting_question_id`를 가진다.
 - 이 필드 목록은 고정 파일에 실제로 나온 필드다. 목록에 없는 칸은 계약이 아니다.
 
@@ -120,7 +120,7 @@
 - 다른 값이거나 승인 질문이 아닌 질문에 붙이면 400 `invalid_decision`이다.
 - 같은 키로 다른 `decision`을 보내면 409 `idempotency_conflict`다(`approval.json`).
 - `rejected`로 답해도 카드는 `approved`와 같이 `queued`로 돌아온다(`approval.json`).
-- 표시는 스레드 상세 `messages[]`에서 그 답 행의 `decision`으로 정한다. 질문 행은 `null`이다.
+- 표시는 스레드 상세 `messages[]`에서 그 답 행의 `decision`으로 정한다. 질문 행은 `null`이다. 승인·거절 답 행의 `content_hash`는 승인한 질문 본문의 SHA-256 해시로, 워커가 승인 내용을 검증할 때 쓴다.
 
 ## 중복 방지
 

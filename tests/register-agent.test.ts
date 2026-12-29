@@ -135,3 +135,13 @@ it('MCP register_agent는 일시정지 중 HTTP 200에 paused 도구 오류를 �
   expect(out.result.content[0].text).toContain('paused');
   expect(w.count('agents', "id='newbie'")).toBe(0);
 });
+
+it('새 에이전트 기본값은 email_wake 켜짐이다', async () => {
+  const w = await world();
+  await admin(w.e, 'add', { id: 'fresh', transport: 'rest' });
+  const policy = JSON.parse(w.sqlite.prepare("SELECT policy FROM agents WHERE id='fresh'").get()!.policy as string);
+  expect(policy).toMatchObject({ email_wake: true });
+  await admin(w.e, 'add', { id: 'quiet', transport: 'rest', policy: { email_wake: false } });
+  const quiet = JSON.parse(w.sqlite.prepare("SELECT policy FROM agents WHERE id='quiet'").get()!.policy as string);
+  expect(quiet.email_wake).toBe(false);
+});

@@ -150,7 +150,7 @@ it('0001~0005만 적용한 원격은 0006부터 빠졌다고 알리고 종료 �
   const m = byId(checks)['migrations.remote'];
   expect(m.status).toBe('fail');
   expect(m.message).toContain('0006_inbox_seq_cards.sql부터 빠짐');
-  expect(m.message).toContain('2개');
+  expect(m.message).toContain('3개');
   expect(m.fix).toContain('--file migrations/0006_inbox_seq_cards.sql');
   expect(m.fix.indexOf('0006_')).toBeLessThan(m.fix.indexOf('0007_'));
   expect(exitCode(checks)).toBe(1);
