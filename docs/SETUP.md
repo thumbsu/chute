@@ -145,11 +145,11 @@ node src/cli/chute.ts add <worker-id> rest
 
 ### 메일 깨우기(Email Routing)
 
-워커 에이전트에게 새 일이 왔을 때 내 메일로 신호를 보내는 기능이다.
+에이전트에게 새 일이 왔을 때 내 메일로 신호를 보내는 기능이다. 워커는 열린 티켓으로, 리더는 아직 ack 안 한 결과(사람 지시·워커 완료 보고)로 깨운다. 리더가 방금 배정한 부모 티켓만으로는 깨우지 않아 루프가 생기지 않는다.
 
 1. 도메인에서 Cloudflare Email Routing을 켜고, 받는 주소를 인증한다.
 2. `wrangler.jsonc`에 `vars`(`WAKE_EMAIL_FROM`, `WAKE_EMAIL_TO`)와 `send_email` 항목을 더한다. `wrangler.example.jsonc`의 주석에 예가 있다. `WAKE_EMAIL_TO`를 생략하면 `ALLOWED_HUMAN_EMAIL`로 보낸다.
-3. 에이전트마다 켠다: `node src/cli/chute.ts email-wake <id> 1`. 활성 시간의 기본값은 `09-23`이고 시간대는 UTC+9로 고정이다. 바꾸려면 policy의 `active_hours`를 쓴다. 방해 금지 시간은 `node src/cli/chute.ts quiet 23-08`로 정하고 `quiet none`으로 끈다. 자세한 것은 [reference.md](reference.md)의 워커 policy 설명을 본다.
+3. 에이전트마다 켠다(리더 포함): `node src/cli/chute.ts email-wake <id> 1`. 활성 시간의 기본값은 `09-23`이고 시간대는 UTC+9로 고정이다. 바꾸려면 policy의 `active_hours`를 쓴다. 방해 금지 시간은 `node src/cli/chute.ts quiet 23-08`로 정하고 `quiet none`으로 끈다. 자세한 것은 [reference.md](reference.md)의 워커 policy 설명을 본다.
 4. 다시 배포한다.
 
 ## 8. 배포 확인

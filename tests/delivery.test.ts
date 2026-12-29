@@ -784,18 +784,24 @@ it.each([false, true])(
   },
 );
 
-it('리더에게 email_wake가 켜져 있어도 열린 지시나 부모로 메일을 보내지 않는다', async () => {
+it('리더는 사람 지시와 워커 완료 보고로 메일 깨우되 부모 티켓만으로는 깨우지 않는다', async () => {
   const w = await emailWorld();
   w.sqlite.exec("UPDATE agents SET policy=json_patch(policy,'{\"email_wake\":true}') WHERE id='muse'");
   await admin(w.e, 'policy', { id: 'dot', email_wake: false });
   await createHumanTask(w.e, { to: '@leader', title: '리더 일', idempotencyKey: 'lead-1' }, 'api');
-  await dispatch(w.e, w.agent('muse'), {
+  await deliverEmailWakes(w.e, w.morning);
+  expect(w.send).toHaveBeenCalledTimes(1);
+  const dispatched = await dispatch(w.e, w.agent('muse'), {
     children: [{ to: 'dot', title: '하위' }],
     idempotencyKey: 'lead-dispatch',
   });
-  await deliverEmailWakes(w.e, w.morning);
-  expect(w.send).not.toHaveBeenCalled();
-  expect(w.count('worker_email_wakes')).toBe(0);
+  await deliverEmailWakes(w.e, w.morning + 5 * 60000);
+  expect(w.send).toHaveBeenCalledTimes(1);
+  const child = (dispatched as { children: { id: string }[] }).children[0];
+  await transition(w.e, w.agent('dot'), 'claim', child);
+  await transition(w.e, w.agent('dot'), 'complete', child);
+  await deliverEmailWakes(w.e, w.morning + 6 * 60000);
+  expect(w.send).toHaveBeenCalledTimes(2);
 });
 
 it('sweep 뒤 티켓 rowid가 재사용되어도 새 배정을 깨운다', async () => {

@@ -56,6 +56,8 @@ export interface Config {
   version_metadata?: { binding?: string };
   triggers?: { crons?: string[] };
   assets?: { directory?: string };
+  vars?: Record<string, unknown>;
+  send_email?: Array<{ name?: string }>;
 }
 
 export function parseConfig(stripped: string): Config | null {
@@ -110,6 +112,22 @@ export const BINDING_CHECKS: Array<[id: string, run: (config: Config) => Check]>
       return Array.isArray(crons) && crons.length
         ? check('config.cron', 'ok', '정기 실행(triggers.crons) 있음')
         : check('config.cron', 'fail', 'triggers.crons가 없어 만료와 재시도가 돌지 않음', '"triggers": { "crons": ["*/1 * * * *"] }를 더한다.');
+    },
+  ],
+  [
+    'config.email-wake',
+    (config) => {
+      const binding = Array.isArray(config.send_email) && config.send_email.some((b) => b?.name === 'WAKE_EMAIL');
+      const from = typeof config.vars?.WAKE_EMAIL_FROM === 'string' && config.vars.WAKE_EMAIL_FROM.length > 0;
+      if (!binding && !from) return check('config.email-wake', 'ok', '메일 깨우기를 쓰지 않음');
+      return binding && from
+        ? check('config.email-wake', 'ok', '메일 깨우기 설정 있음 (WAKE_EMAIL 바인딩과 WAKE_EMAIL_FROM)')
+        : check(
+            'config.email-wake',
+            'warn',
+            '메일 깨우기 설정이 반쪽이라 email_wake를 켜도 조용히 메일이 가지 않음: ' + [!binding && 'send_email WAKE_EMAIL 바인딩', !from && 'vars.WAKE_EMAIL_FROM'].filter(Boolean).join(', ') + ' 없음',
+            'docs/SETUP.md 메일 깨우기 절대로 둘 다 넣고 다시 배포한다.',
+          );
     },
   ],
   [
