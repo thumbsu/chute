@@ -75,7 +75,9 @@ export async function addAgent(e: Env, p: Input, opts?: AddOptions): Promise<{ i
     (!Array.isArray(p.capabilities) || !p.capabilities.every((x) => typeof x === 'string'))
   )
     throw new Fault(400, 'invalid_capabilities');
+  // 기본값으로 켜진 상태로 시작한다: 깨우기 켜짐, 하루 종일 활동. 명시한 값만 덮는다.
   const policy = {
+    email_wake: true,
     ...record(p.policy ?? {}),
     ...(p.active_hours === undefined ? {} : { active_hours: p.active_hours }),
   };

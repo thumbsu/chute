@@ -104,6 +104,7 @@
                 "created_at": "<time>",
                 "ask_type": "approval",
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               }
@@ -189,6 +190,7 @@
                 "created_at": "<time>",
                 "ask_type": "approval",
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               }
@@ -276,6 +278,7 @@
                 "created_at": "<time>",
                 "ask_type": "approval",
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               },
@@ -291,6 +294,7 @@
                 "created_at": "<time>",
                 "ask_type": null,
                 "decision": "approved",
+                "content_hash": "ab0b60f353776a2f82da5d1565953ca88e0da472d169a52f7c3d14e97e9cf5bd",
                 "author_type": "human",
                 "trust": "human_direct"
               }
@@ -409,6 +413,7 @@
               "created_at": "<time>",
               "ask_type": "approval",
               "decision": null,
+              "content_hash": null,
               "author_type": "agent",
               "trust": "agent_report"
             },
@@ -424,6 +429,7 @@
               "created_at": "<time>",
               "ask_type": null,
               "decision": "approved",
+              "content_hash": "ab0b60f353776a2f82da5d1565953ca88e0da472d169a52f7c3d14e97e9cf5bd",
               "author_type": "human",
               "trust": "human_direct"
             }
@@ -491,6 +497,7 @@
               "created_at": "<time>",
               "ask_type": "approval",
               "decision": null,
+              "content_hash": null,
               "author_type": "agent",
               "trust": "agent_report"
             },
@@ -506,6 +513,7 @@
               "created_at": "<time>",
               "ask_type": null,
               "decision": "approved",
+              "content_hash": "ab0b60f353776a2f82da5d1565953ca88e0da472d169a52f7c3d14e97e9cf5bd",
               "author_type": "human",
               "trust": "human_direct"
             }
@@ -614,6 +622,7 @@
                 "created_at": "<time>",
                 "ask_type": "approval",
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               }
@@ -701,6 +710,7 @@
                 "created_at": "<time>",
                 "ask_type": "approval",
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               },
@@ -716,6 +726,7 @@
                 "created_at": "<time>",
                 "ask_type": null,
                 "decision": "rejected",
+                "content_hash": "ab0b60f353776a2f82da5d1565953ca88e0da472d169a52f7c3d14e97e9cf5bd",
                 "author_type": "human",
                 "trust": "human_direct"
               }
@@ -807,6 +818,7 @@
               "created_at": "<time>",
               "ask_type": "approval",
               "decision": null,
+              "content_hash": null,
               "author_type": "agent",
               "trust": "agent_report"
             },
@@ -822,6 +834,7 @@
               "created_at": "<time>",
               "ask_type": null,
               "decision": "rejected",
+              "content_hash": "ab0b60f353776a2f82da5d1565953ca88e0da472d169a52f7c3d14e97e9cf5bd",
               "author_type": "human",
               "trust": "human_direct"
             }
@@ -929,6 +942,7 @@
                 "created_at": "<time>",
                 "ask_type": null,
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               }
@@ -1014,6 +1028,7 @@
                 "created_at": "<time>",
                 "ask_type": null,
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               }
@@ -1100,6 +1115,7 @@
                 "created_at": "<time>",
                 "ask_type": null,
                 "decision": null,
+                "content_hash": null,
                 "author_type": "agent",
                 "trust": "agent_report"
               },
@@ -1115,6 +1131,7 @@
                 "created_at": "<time>",
                 "ask_type": null,
                 "decision": null,
+                "content_hash": null,
                 "author_type": "human",
                 "trust": "human_direct"
               }
@@ -1185,6 +1202,7 @@
               "created_at": "<time>",
               "ask_type": null,
               "decision": null,
+              "content_hash": null,
               "author_type": "agent",
               "trust": "agent_report"
             },
@@ -1200,6 +1218,7 @@
               "created_at": "<time>",
               "ask_type": null,
               "decision": null,
+              "content_hash": null,
               "author_type": "human",
               "trust": "human_direct"
             }
